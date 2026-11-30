@@ -16,7 +16,10 @@ them into each home, see [Makefile Commands](../reference/makefile.md#settingsjs
   "effortLevel": "medium",            // Default reasoning effort
   "modelSettings": {...},             // Per-model settings such as effortLevel
   "skipDangerousModePermissionPrompt": true, // Skip prompt for dangerous mode
-  "skipAutoPermissionPrompt": true    // Skip prompt for auto-approved actions
+  "skipAutoPermissionPrompt": true,   // Skip prompt for auto-approved actions
+  "tui": "fullscreen",                // Full screen terminal UI
+  "timeFormat": "24-hour",            // Clock format
+  "outputStyle": "Explanatory"        // Default output style
 }
 ```
 
