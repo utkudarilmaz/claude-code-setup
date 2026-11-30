@@ -136,5 +136,8 @@
     }
   },
   "skipDangerousModePermissionPrompt": true,
-  "skipAutoPermissionPrompt": true
+  "skipAutoPermissionPrompt": true,
+  "tui": "fullscreen",
+  "timeFormat": "24-hour",
+  "outputStyle": "Explanatory"
 }
