@@ -19,8 +19,9 @@ claude-code-setup/
 │   └── README.md
 ├── config/
 │   ├── settings.json                # Base settings merged into each home
+│   ├── claude.json                  # Keys set in each home's .claude.json
 │   └── CLAUDE.md                    # Global conventions copied into each home
-├── scripts/                         # apply-settings.sh, settings-merge.jq, migrate.sh
+├── scripts/                         # apply-settings.sh, apply-global-config.sh, settings-merge.jq, migrate.sh
 ├── tests/                           # Tests for hooks, scripts, Makefile and plugin layout
 ├── docs/                            # Guides and references
 ├── .claude/settings.local.json      # Project settings for working on this repo only
@@ -76,14 +77,15 @@ To try plugin changes in a session before they are on `main`, run `claude --plug
 
 The Makefile syncs `config/` into `~/.claude` (or any `TARGET_DIR`):
 
-- `make update-config` - Run `update-settings` and `update-claude-md`
+- `make update-config` - Run `update-settings`, `update-claude-md` and `update-global-config`
 - `make update-settings` - Build `settings.json` from the home's file, `config/settings.json`, and the home's `settings.overrides.json`; local keys survive and keys dropped from the repo are deleted
 - `make update-claude-md` - Copy `config/CLAUDE.md`
+- `make update-global-config` - Set the keys in `config/claude.json` in the home's `.claude.json`, for settings such as `copyOnSelect` that Claude Code reads only from there
 - `make migrate` - Back up, then remove agents, skills, hooks and hook entries left by the old file sync
 - `make status` / `make diff` - Inspect sync state
 - `make backup` - Timestamped backup of the target before changes
 - `make update-config TARGET_DIR=$HOME/.claude-personal` - Sync a second Claude home from the same repo
 
-The Makefile installs no programs and never touches `.claude.json`. Set up external tools and MCP servers by hand from [docs/guides/external-tools.md](docs/guides/external-tools.md) and [docs/reference/mcp-servers.md](docs/reference/mcp-servers.md).
+The Makefile installs no programs. In `.claude.json` it only sets the keys listed in `config/claude.json`. Set up external tools and MCP servers by hand from [docs/guides/external-tools.md](docs/guides/external-tools.md) and [docs/reference/mcp-servers.md](docs/reference/mcp-servers.md).
 
 See [docs/reference/makefile.md](docs/reference/makefile.md) for the complete command reference.

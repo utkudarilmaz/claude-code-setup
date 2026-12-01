@@ -342,6 +342,36 @@ done
 check "status and diff write nothing and do not create a missing home" test -z "$(ls -A "$EMPTY_HOME")"
 rm -rf "$EMPTY_HOME"
 
+# --- update-global-config merges config/claude.json into the home's .claude.json ---
+GLOBAL_HOME=$(mktemp -d)
+mkdir -p "$GLOBAL_HOME/.claude"
+echo '{"numStartups": 7, "copyOnSelect": false}' > "$GLOBAL_HOME/.claude.json"
+chmod 600 "$GLOBAL_HOME/.claude.json"
+HOME="$GLOBAL_HOME" run_make update-global-config DRY_RUN=1
+check "update-global-config with DRY_RUN=1 writes nothing" \
+  test "$(jq -r '.copyOnSelect' "$GLOBAL_HOME/.claude.json")" = "false"
+check "status reports .claude.json keys that differ" \
+  bash -c 'HOME="$0" make -C "$1" --no-print-directory status 2>&1 | grep ".claude.json" | grep -q differs' "$GLOBAL_HOME" "$REPO_ROOT"
+HOME="$GLOBAL_HOME" run_make update-global-config
+check "update-global-config sets the repo keys in ~/.claude.json for the default home" \
+  test "$(jq -c '{numStartups, copyOnSelect}' "$GLOBAL_HOME/.claude.json")" = "$(jq -c '{numStartups: 7} + .' "$REPO_ROOT/config/claude.json")"
+check "update-global-config keeps the file mode" \
+  test "$(stat -c %a "$GLOBAL_HOME/.claude.json" 2>/dev/null || stat -f %Lp "$GLOBAL_HOME/.claude.json")" = "600"
+check "status reports .claude.json keys as synced" \
+  bash -c 'HOME="$0" make -C "$1" --no-print-directory status 2>&1 | grep ".claude.json" | grep -q synced' "$GLOBAL_HOME" "$REPO_ROOT"
+
+OTHER_HOME="$GLOBAL_HOME/.claude-other"
+mkdir -p "$OTHER_HOME"
+echo '{}' > "$OTHER_HOME/.claude.json"
+HOME="$GLOBAL_HOME" run_make update-global-config TARGET_DIR="$OTHER_HOME"
+check "update-global-config writes <home>/.claude.json for another home" \
+  test "$(jq -c . "$OTHER_HOME/.claude.json")" = "$(jq -c . "$REPO_ROOT/config/claude.json")"
+
+echo '[1]' > "$OTHER_HOME/.claude.json"
+check "update-global-config refuses a .claude.json that is not an object" \
+  bash -c '! HOME="$0" make -C "$1" --no-print-directory update-global-config TARGET_DIR="$2" >/dev/null 2>&1' "$GLOBAL_HOME" "$REPO_ROOT" "$OTHER_HOME"
+rm -rf "$GLOBAL_HOME"
+
 echo ""
 if [ "$FAILURES" -gt 0 ]; then
   echo "$FAILURES test(s) failed"

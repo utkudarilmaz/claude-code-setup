@@ -1,6 +1,7 @@
 CONFIG_DIR := $(CURDIR)/config
+DEFAULT_HOME := $(HOME)/.claude
 PLUGIN_DIR := $(CURDIR)/plugins/core
-TARGET_DIR := $(HOME)/.claude
+TARGET_DIR := $(DEFAULT_HOME)
 BACKUP_DIR := $(HOME)/.claude-backups
 
 GREEN := \033[0;32m
@@ -39,9 +40,10 @@ help:
 	@echo "  make <command> [TARGET_DIR=<home>] [DRY_RUN=1] [FORCE=1]"
 	@echo ""
 	@echo "$(BOLD)Sync Commands$(NC):"
-	@echo "  $(GREEN)update-config$(NC)    Run update-settings and update-claude-md"
+	@echo "  $(GREEN)update-config$(NC)    Run update-settings, update-claude-md and update-global-config"
 	@echo "  $(GREEN)update-settings$(NC)  Merge the base settings.json with the home's own keys and overrides"
 	@echo "  $(GREEN)update-claude-md$(NC) Copy CLAUDE.md"
+	@echo "  $(GREEN)update-global-config$(NC) Set the keys in config/claude.json in the home's .claude.json"
 	@echo "  $(GREEN)migrate$(NC)          Back up, then remove copies left by the old file sync"
 	@echo ""
 	@echo "$(BOLD)Utility Commands$(NC):"
@@ -84,13 +86,18 @@ endef
 # ============================================================================
 
 .PHONY: update-config
-update-config: update-settings update-claude-md
+update-config: update-settings update-claude-md update-global-config
 
 .PHONY: update-settings
 update-settings:
 	@echo "$(BOLD)Updating settings.json...$(NC) $(DRY_RUN_MSG)"
 	$(call ensure_target_dir)
 	@DRY_RUN="$(DRY_RUN)" PRUNE="$(PRUNE)" bash scripts/apply-settings.sh "$(CONFIG_DIR)/settings.json" "$(TARGET_DIR)"
+
+.PHONY: update-global-config
+update-global-config:
+	@echo "$(BOLD)Updating .claude.json...$(NC) $(DRY_RUN_MSG)"
+	@DRY_RUN="$(DRY_RUN)" bash scripts/apply-global-config.sh "$(CONFIG_DIR)/claude.json" "$(TARGET_DIR)" "$(DEFAULT_HOME)"
 
 .PHONY: update-claude-md
 update-claude-md:
@@ -143,6 +150,11 @@ status:
 	else \
 		printf "  $(YELLOW)●$(NC) CLAUDE.md $(YELLOW)(differs)$(NC)\n"; \
 	fi
+	@if bash scripts/apply-global-config.sh --check "$(CONFIG_DIR)/claude.json" "$(TARGET_DIR)" "$(DEFAULT_HOME)"; then \
+		printf "  $(GREEN)●$(NC) .claude.json keys $(GREEN)(synced)$(NC)\n"; \
+	else \
+		printf "  $(YELLOW)●$(NC) .claude.json keys $(YELLOW)(differs or missing)$(NC)\n"; \
+	fi
 	@if DRY_RUN=1 bash scripts/migrate.sh "$(PLUGIN_DIR)" "$(TARGET_DIR)" 2>/dev/null | grep -q .; then \
 		printf "  $(YELLOW)●$(NC) old copies of plugin files $(YELLOW)(run make migrate)$(NC)\n"; \
 	fi
@@ -155,6 +167,7 @@ diff:
 	@echo "$(GREEN)+$(NC) lines are what update-config would add, $(RED)-$(NC) lines what it would remove"
 	@echo ""
 	@DRY_RUN=1 bash scripts/apply-settings.sh "$(CONFIG_DIR)/settings.json" "$(TARGET_DIR)"
+	@DRY_RUN=1 bash scripts/apply-global-config.sh "$(CONFIG_DIR)/claude.json" "$(TARGET_DIR)" "$(DEFAULT_HOME)"
 	@if [ ! -f "$(TARGET_DIR)/CLAUDE.md" ]; then \
 		printf "  $(GREEN)●$(NC) CLAUDE.md $(GREEN)(would add - not in $(TARGET_DIR))$(NC)\n"; \
 	elif ! diff -q "$(CONFIG_DIR)/CLAUDE.md" "$(TARGET_DIR)/CLAUDE.md" > /dev/null 2>&1; then \

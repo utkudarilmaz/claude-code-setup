@@ -1,19 +1,29 @@
 # Makefile Commands
 
 Agents, skills and hooks reach each machine through the `core` plugin, so the
-Makefile only syncs the two files a plugin cannot ship: `settings.json` and
-`CLAUDE.md`. It also cleans up homes that were synced the old way.
+Makefile only syncs what a plugin cannot ship: `settings.json`, `CLAUDE.md`
+and a few keys in `.claude.json`. It also cleans up homes that were synced the old way.
 
 ## Sync Commands
 
 ```bash
-make update-config    # Run update-settings and update-claude-md
-make update-settings  # Merge config/settings.json into the home's settings.json
-make update-claude-md # Copy config/CLAUDE.md
+make update-config        # Run the three targets below
+make update-settings      # Merge config/settings.json into the home's settings.json
+make update-claude-md     # Copy config/CLAUDE.md
+make update-global-config # Set the keys in config/claude.json in the home's .claude.json
 ```
 
-Each of the two targets under `update-config` can be run alone and touches
+Each of the three targets under `update-config` can be run alone and touches
 only its own file.
+
+### .claude.json Keys
+
+Some settings, such as `copyOnSelect`, are read only from `.claude.json` and
+not from `settings.json`. `update-global-config` sets each top-level key in
+`config/claude.json` in that file with `scripts/apply-global-config.sh`, and
+leaves every other key alone. The file is `~/.claude.json` for the default
+home and `<home>/.claude.json` for any other `TARGET_DIR`. When the file does
+not exist yet, the target skips it; start Claude Code once and run it again.
 
 ### settings.json Merge
 
@@ -90,9 +100,11 @@ Move anything you want to keep into the overrides file first. `PRUNE` refuses
 
 ## What the Makefile Does Not Do
 
-The Makefile writes only inside `TARGET_DIR`, plus `~/.claude-backups` for
+The Makefile writes only inside `TARGET_DIR`, plus `~/.claude.json` for the
+default home and `~/.claude-backups` for
 `make backup`. It does not install programs, third-party skills, or MCP
-servers, and it never touches `.claude.json`. Set those up by hand:
+servers, and in `.claude.json` it changes only the keys in `config/claude.json`.
+Set those up by hand:
 
 - [External Tools](../guides/external-tools.md) - Node.js, language servers,
   the claudish model server, and third-party skills

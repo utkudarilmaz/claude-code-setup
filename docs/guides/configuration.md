@@ -23,6 +23,17 @@ them into each home, see [Makefile Commands](../reference/makefile.md#settingsjs
 }
 ```
 
+## .claude.json Keys
+
+Claude Code reads a few settings only from `.claude.json`. The repo sets them
+from `config/claude.json` with `make update-global-config`:
+
+```json
+{
+  "copyOnSelect": true                // Copy text to the clipboard when you select it in fullscreen mode
+}
+```
+
 ## Marketplace Configuration
 
 External plugin marketplaces are configured via `extraKnownMarketplaces` in settings.json:

@@ -51,7 +51,7 @@ make update-config TARGET_DIR=$HOME/.claude-personal
 | You changed | What reaches the other machines |
 |-------------|---------------------------------|
 | An agent, skill or hook | Every machine, at its next session start, after the change is on `main` |
-| `config/settings.json` or `config/CLAUDE.md` | Each machine after `git pull` and `make update-config` |
+| `config/settings.json`, `config/claude.json` or `config/CLAUDE.md` | Each machine after `git pull` and `make update-config` |
 | A setting for one machine only | Nothing. Put it in that home's `settings.overrides.json` |
 
 See [Installation](docs/guides/installation.md) for moving a machine from the
@@ -71,6 +71,7 @@ claude-code-setup/
 │   └── hooks/                  # hooks.json and the hook scripts
 ├── config/
 │   ├── settings.json           # Base settings merged into each home
+│   ├── claude.json             # Keys set in each home's .claude.json
 │   └── CLAUDE.md               # Global conventions copied into each home
 ├── scripts/                    # Settings merge and migrate scripts used by the Makefile
 ├── tests/                      # Tests for hooks, scripts, Makefile and plugin layout
