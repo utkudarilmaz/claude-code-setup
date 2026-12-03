@@ -290,6 +290,7 @@ Writes a short page that explains a task to someone new to it, and publishes it 
 - Go to every place the task mentions and check it in the source, trusting the source over the task text when they disagree
 - Write four sections in order: Before you start, The task, Why it matters, Ways to solve it
 - Give 2 or 3 solution options with good, bad, and effort, and mark one as the suggested start
+- Find the task's status from the tracker and the repository; for a started or finished task, explain the chosen solution, the recorded reason for it, what happened, and what is left or the result
 - Keep the page under 900 words, checked with `wc -w`
 - Publish with the `claude-artifacts` MCP tools, or write a temp HTML file when the task is confidential or the tools are missing
 

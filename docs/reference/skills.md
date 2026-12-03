@@ -500,6 +500,7 @@ Publish a short page that explains a task to someone new to it.
 - Explains the task and its issue in 3 to 5 sentences, with open questions for any gaps
 - Says why it matters: what goes wrong if it is left alone, and for whom
 - Lists 2 or 3 ways to solve it, each with good, bad, and effort, and marks one as the suggested start
+- For a task already in progress or done, adds "Where it stands": the chosen solution read from the code, why it was chosen from recorded reasons only, what happened with dates and links, and what is left or the result. The status comes from the tracker and from branches, commits, and pull requests; the repository wins when they disagree
 - Publishes the page as an artifact and returns the link
 
 **Rules:** Every claim about the system is checked in the source: the agent goes to each file, function, error, and link the task mentions, and says so on the page when the source disagrees with the task. Under 900 words, so under five minutes of reading, checked with `wc -w`. Plain English; every technical term is explained where it first appears. Nothing is invented. A task marked confidential, or a machine without the artifact tools, gets a temp HTML file instead of a published page. If no task is given, it stops and asks.
