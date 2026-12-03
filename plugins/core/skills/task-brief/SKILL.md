@@ -72,7 +72,7 @@ question count."
 
 ## Rules
 
-- Four sections, always in this order: Before you start, The task, Why it matters, Ways to solve it, plus Where it stands for a started task
+- Four sections, always in this order: Before you start, The task, Why it matters, Ways to solve it. A started task gets a fifth, Where it stands
 - Under 900 words, so under five minutes of reading
 - Plain English; every technical term is explained where it first appears
 - 2 or 3 solution options, each with good, bad, and effort, one marked as the suggested start, or as chosen for a started task
@@ -101,4 +101,4 @@ question count."
 
 ### Reference Files
 
-- **`references/brief-template.md`** - the four sections, word budget per section, page layout, and a full example
+- **`references/brief-template.md`** - the four sections plus Where it stands, word budgets for a task not started and a started one, page layout, and examples

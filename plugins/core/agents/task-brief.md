@@ -58,7 +58,7 @@ Follow `${CLAUDE_PLUGIN_ROOT}/skills/task-brief/references/brief-template.md` fo
 1. **Before you start**: the background ideas from Step 4
 2. **The task**: what has to be done and what the issue is, in 3 to 5 sentences
 3. **Why it matters**: what goes wrong if it is left alone, and for whom. Concrete, with numbers when the task gives them
-4. **Ways to solve it**: 2 or 3 options. For each: how it works in one or two sentences, what is good, what is bad, rough effort. Mark one as the suggested start and say why in one sentence. For a started task, mark the chosen one as "Chosen" instead; when the chosen solution is none of the options, add it as one
+4. **Ways to solve it**: 2 or 3 options. For each: how it works in one or two sentences, what is good, what is bad, rough effort. Mark one as the suggested start and say why in one sentence. For a started task, mark the chosen one as "Chosen" instead; when the chosen solution is none of the options, it replaces the weakest one, so there are still 2 or 3
 5. **Where it stands**: only for In progress or Done. The chosen solution and how it works, why it was chosen, what happened, and what is left or the result, from Step 3
 
 ### Step 6: Check the Length

@@ -513,7 +513,7 @@ Publish a short page that explains a task to someone new to it.
 /task-brief APP-42                   # A task id from a tracker
 ```
 
-**Reference Files:** `references/brief-template.md` (sections, word budget per section, page layout, and a full example)
+**Reference Files:** `references/brief-template.md` (sections, word budgets for a task not started and a started one, page layout, and examples)
 
 ---
 
