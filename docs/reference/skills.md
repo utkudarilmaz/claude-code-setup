@@ -486,6 +486,36 @@ Check each issue in a code review against the actual code, judge the proposed fi
 
 ---
 
+## /task-brief
+
+Publish a short page that explains a task to someone new to it.
+
+| Mode | Command | Description |
+|------|---------|-------------|
+| Default | `/task-brief` | Brief the task described in the conversation |
+| Source | `/task-brief <file \| link \| id>` | Brief a task from a file, or a link or id from any tracker |
+
+**What it does:**
+- Opens with "Before you start": 2 to 4 background ideas the reader needs first
+- Explains the task and its issue in 3 to 5 sentences, with open questions for any gaps
+- Says why it matters: what goes wrong if it is left alone, and for whom
+- Lists 2 or 3 ways to solve it, each with good, bad, and effort, and marks one as the suggested start
+- Publishes the page as an artifact and returns the link
+
+**Rules:** Every claim about the system is checked in the source: the agent goes to each file, function, error, and link the task mentions, and says so on the page when the source disagrees with the task. Under 900 words, so under five minutes of reading, checked with `wc -w`. Plain English; every technical term is explained where it first appears. Nothing is invented. A task marked confidential, or a machine without the artifact tools, gets a temp HTML file instead of a published page. If no task is given, it stops and asks.
+
+**Examples:**
+```
+/task-brief                          # The task described above in the chat
+/task-brief notes/upload-bug.md      # A task saved to a file
+/task-brief https://github.com/acme/app/issues/42
+/task-brief APP-42                   # A task id from a tracker
+```
+
+**Reference Files:** `references/brief-template.md` (sections, word budget per section, page layout, and a full example)
+
+---
+
 ## /pr-comment-cleaner
 
 Remove code comments in a PR's changed files that are not 100% necessary and rewrite the ones that must stay.

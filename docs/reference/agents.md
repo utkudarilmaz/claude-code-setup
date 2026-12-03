@@ -279,6 +279,22 @@ Requirements get their own status: COVERED (a unit implements it), PARTIAL (part
 
 ---
 
+## task-brief
+
+Writes a short page that explains a task to someone new to it, and publishes it as an artifact.
+
+**Trigger:** When a task, ticket, or issue needs explaining to a teammate, a reviewer, or someone joining the work
+
+**Responsibilities:**
+- Take the task from pasted text, a file, or a link or id from any tracker, and stop and ask when none is given
+- Go to every place the task mentions and check it in the source, trusting the source over the task text when they disagree
+- Write four sections in order: Before you start, The task, Why it matters, Ways to solve it
+- Give 2 or 3 solution options with good, bad, and effort, and mark one as the suggested start
+- Keep the page under 900 words, checked with `wc -w`
+- Publish with the `claude-artifacts` MCP tools, or write a temp HTML file when the task is confidential or the tools are missing
+
+---
+
 ## review-analyzer
 
 Checks a code review someone else wrote against the actual code, judges the proposed fixes, and explains everything in plain language.

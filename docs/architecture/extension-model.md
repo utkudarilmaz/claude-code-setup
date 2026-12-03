@@ -109,8 +109,8 @@ each hook.
 └── marketplace.json            # Marketplace "claude-code-setup", lists core
 plugins/core/
 ├── .claude-plugin/plugin.json  # Plugin manifest, no version
-├── agents/<name>.md            # 12 agents, loaded as core:<name>
-├── skills/<name>/              # 12 skills
+├── agents/<name>.md            # 13 agents, loaded as core:<name>
+├── skills/<name>/              # 13 skills
 │   ├── SKILL.md
 │   └── references/             # Mode checklists and patterns (not in changelog or release-tag)
 ├── hooks/
