@@ -24,8 +24,11 @@ Task tool with subagent_type="core:task-brief"
 prompt: "Write a task brief for this task:
 [paste the full task text and related context from the current session here]
 If no task text is available, stop and ask the user for it.
-Read any code, files, or errors the task names so every claim is true.
-Follow ${CLAUDE_PLUGIN_ROOT}/skills/task-brief/references/brief-template.md
+Do not trust the task text alone. Go to every file, function, endpoint,
+config, error, and link the task mentions, read it, and confirm the
+claim in the source. When the source disagrees, trust the source and
+say so on the page. Put anything you could not check under open questions.
+Follow ${CLAUDE_SKILL_DIR}/references/brief-template.md
 for the four sections and word budgets. Stay under 900 words, checked
 with wc -w. Plain English for a reader new to this codebase.
 Publish the page as an artifact, or write it to a temp file when the
@@ -43,8 +46,11 @@ prompt: "Write a task brief for the task in: [path, link, or id]
 Read the file, or open the link or id with gh or an available MCP
 server, along with its linked notes.
 If it cannot be read, stop and ask the user to paste the task text.
-Read any code, files, or errors the task names so every claim is true.
-Follow ${CLAUDE_PLUGIN_ROOT}/skills/task-brief/references/brief-template.md
+Do not trust the task text alone. Go to every file, function, endpoint,
+config, error, and link the task mentions, read it, and confirm the
+claim in the source. When the source disagrees, trust the source and
+say so on the page. Put anything you could not check under open questions.
+Follow ${CLAUDE_SKILL_DIR}/references/brief-template.md
 for the four sections and word budgets. Stay under 900 words, checked
 with wc -w. Plain English for a reader new to this codebase.
 Publish the page as an artifact, or write it to a temp file when the
@@ -58,6 +64,7 @@ Return the link or path, the read time, and the open question count."
 - Under 900 words, so under five minutes of reading
 - Plain English; every technical term is explained where it first appears
 - 2 or 3 solution options, each with good, bad, and effort, one marked as the suggested start
+- Every claim about the system is checked in the source, not taken from the task text
 - Nothing is invented; gaps go under open questions
 - Confidential tasks are written to a temp file, never published
 

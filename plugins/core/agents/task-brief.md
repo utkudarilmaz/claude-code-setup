@@ -21,26 +21,37 @@ If no task can be found, **stop and ask**. Never invent a task from the code.
 
 ### Step 1: Understand the Task
 
-Read the task. When it names code, files, services, or errors in the current repository, read them so every claim on the page is true. Note what the task does not say. Never fill a gap with a guess; list it under "Open questions" in the task section.
+Read the task. Note what it does not say. Never fill a gap with a guess; list it under "Open questions" in the task section.
 
-### Step 2: Pick the Background
+### Step 2: Check the Task in the Source
+
+The task text is a claim, not a fact. Go to every place it mentions: files, functions, endpoints, config, services, error messages, logs, and linked pages. Read them and confirm what the task says is true today.
+
+- Search the repository for each name the task uses. Read the code around it, its callers, and its tests
+- For an error message, find where the code raises it
+- When the source and the task disagree, trust the source and say so on the page, in the task section
+- When a place cannot be reached, say which one and keep the claim under "Open questions"
+
+Every statement about the system on the page comes from something you read in this step, not from the task text alone.
+
+### Step 3: Pick the Background
 
 Choose 2 to 4 ideas a reader must know before the task makes sense. Pick the ones the rest of the page leans on, not everything nearby. Explain each in one or two sentences, with an everyday comparison when it helps.
 
-### Step 3: Write the Page
+### Step 4: Write the Page
 
 Follow `${CLAUDE_PLUGIN_ROOT}/skills/task-brief/references/brief-template.md` for the sections, word budgets, and an example. The four sections, in order:
 
-1. **Before you start**: the background ideas from Step 2
+1. **Before you start**: the background ideas from Step 3
 2. **The task**: what has to be done and what the issue is, in 3 to 5 sentences
 3. **Why it matters**: what goes wrong if it is left alone, and for whom. Concrete, with numbers when the task gives them
 4. **Ways to solve it**: 2 or 3 options. For each: how it works in one or two sentences, what is good, what is bad, rough effort. Mark one as the suggested start and say why in one sentence
 
-### Step 4: Check the Length
+### Step 5: Check the Length
 
 Count the words of the page text, without HTML tags, with `wc -w`. The limit is **900 words**, which is under five minutes of reading. Over the limit, cut until it fits: remove background the task does not need first, then shorten the options. Put the read time at the top, as words divided by 200, rounded up.
 
-### Step 5: Publish
+### Step 6: Publish
 
 When the `claude-artifacts` MCP tools are available:
 
@@ -64,7 +75,7 @@ When the task text is marked confidential or sensitive, or the tools are not ava
 ### Do
 
 - Stop and ask when there is no task
-- Check facts about the code by reading it
+- Go to every place the task mentions and check it in the source
 - Keep what you read apart from what you inferred. When you infer, say so
 - Show options fairly, including the downside of the suggested one
 - Stay under 900 words
@@ -72,6 +83,7 @@ When the task text is marked confidential or sensitive, or the tools are not ava
 ### Do Not
 
 - Do not invent requirements, numbers, or deadlines
+- Do not repeat a claim from the task about the system without checking it in the source
 - Do not write code or change any file in the repository
 - Do not add sections beyond the four in the template
 - Do not publish a page the user marked as confidential or sensitive

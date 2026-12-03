@@ -287,7 +287,7 @@ Writes a short page that explains a task to someone new to it, and publishes it 
 
 **Responsibilities:**
 - Take the task from pasted text, a file, or a link or id from any tracker, and stop and ask when none is given
-- Read the code, files, or errors the task names so every claim is true
+- Go to every place the task mentions and check it in the source, trusting the source over the task text when they disagree
 - Write four sections in order: Before you start, The task, Why it matters, Ways to solve it
 - Give 2 or 3 solution options with good, bad, and effort, and mark one as the suggested start
 - Keep the page under 900 words, checked with `wc -w`

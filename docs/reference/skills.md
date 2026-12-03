@@ -502,7 +502,7 @@ Publish a short page that explains a task to someone new to it.
 - Lists 2 or 3 ways to solve it, each with good, bad, and effort, and marks one as the suggested start
 - Publishes the page as an artifact and returns the link
 
-**Rules:** Under 900 words, so under five minutes of reading, checked with `wc -w`. Plain English; every technical term is explained where it first appears. Nothing is invented. A task marked confidential, or a machine without the artifact tools, gets a temp HTML file instead of a published page. If no task is given, it stops and asks.
+**Rules:** Every claim about the system is checked in the source: the agent goes to each file, function, error, and link the task mentions, and says so on the page when the source disagrees with the task. Under 900 words, so under five minutes of reading, checked with `wc -w`. Plain English; every technical term is explained where it first appears. Nothing is invented. A task marked confidential, or a machine without the artifact tools, gets a temp HTML file instead of a published page. If no task is given, it stops and asks.
 
 **Examples:**
 ```
