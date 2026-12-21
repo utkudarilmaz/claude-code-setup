@@ -77,7 +77,7 @@ Add MCP server steps to [MCP Servers](../reference/mcp-servers.md).
 1. Follow existing patterns for agents/skills
 2. Use conventional commits
 3. Update the docs when adding new extensions
-4. Try skills before committing with `claude --plugin-dir ./plugins/core`
+4. Try skills before committing with `claude --plugin-dir ./plugins/core` and `omp -e ./plugins/core`
 5. Ensure cross-platform compatibility (macOS and Linux)
 6. Avoid hardcoded paths in hooks and statusLine configurations
 7. Run `make test` before committing; add tests when changing hook scripts, the scripts in `scripts/`, the Makefile, or the plugin layout

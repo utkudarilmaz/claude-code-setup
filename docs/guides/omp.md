@@ -70,6 +70,20 @@ Always name `core`. A plain `omp plugin upgrade` compares version numbers, and
 
 For the settings and conventions, run `git pull` and `make update-omp`.
 
+## Working on the Plugin
+
+To try changes before they are on `main`, load the plugin from your checkout
+for one session:
+
+```bash
+omp -e ./plugins/core
+```
+
+Use `-e`, not `--plugin-dir`, which does not load the hook. With `-e`, omp does
+not replace `${CLAUDE_PLUGIN_ROOT}` in skills. To test the paths too, add your
+checkout as the marketplace with `omp plugin marketplace add <path>` and install
+`core` from it.
+
 ## Hooks
 
 omp loads `plugins/core/hooks/omp/core-hooks.ts`, which `package.json` in the
