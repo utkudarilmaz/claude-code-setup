@@ -47,7 +47,7 @@ Files for both harnesses go in `shared/`, and files for one go in `claude/` or `
 
 **Names**: plugin agents load as `core:<agent>`, so every `subagent_type` in a skill must use that form. Skills work as bare `/<name>` unless another command has the name, and always as `/core:<name>`. Never give a skill the name of a built-in command; `tests/shared/plugin-manifest.test.sh` keeps a list. In omp the agent is `<agent>` and the skill is `/skill:<name>`; keep the Claude Code names in the plugin.
 
-**Paths**: point at plugin files with `${CLAUDE_PLUGIN_ROOT}/skills/<skill>/references/...`, in skills and agents alike. Both harnesses replace it when they load the file. Never use `${CLAUDE_SKILL_DIR}`, which omp does not replace.
+**Paths**: point at plugin files with `${CLAUDE_PLUGIN_ROOT}/skills/<skill>/references/...`, in skills and agents alike. Claude Code always replaces it. omp does too, except when the model opens a skill by itself, which `config/omp/conventions.append.md` covers. Never use `${CLAUDE_SKILL_DIR}`, which omp does not replace.
 
 **Hooks**: the rules are scripts in `plugins/core/hooks/shared/`. Claude Code runs them through `hooks/claude/hooks.json`, and omp through `hooks/omp/core-hooks.ts`, so wire a new shared script in both. The scripts receive the tool call as JSON on stdin and must exit with code 2 to block it. They must be executable and cross-platform (macOS and Linux). Keep hooks out of `hooks/hooks.json`, `hooks/pre/` and `hooks/post/`, which a harness loads by default.
 

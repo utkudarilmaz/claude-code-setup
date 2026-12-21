@@ -56,15 +56,18 @@ One skill calls another with the Skill tool and the `core:` name, as
 
 Plugin files are installed into a cache folder, so no path may point at
 `~/.claude` or `~/.omp`. Start every path with `${CLAUDE_PLUGIN_ROOT}`, which is
-`plugins/core/` as installed. Claude Code and omp both replace it when they load
-a skill or an agent, so the prompt a skill passes to an agent already holds the
-full path. For example:
+`plugins/core/` as installed. For example:
 
 ```
 Consult ${CLAUDE_PLUGIN_ROOT}/skills/docs/references/comprehensive-mode.md
 ```
 
-Do not use `${CLAUDE_SKILL_DIR}`. omp does not replace it.
+Claude Code replaces it when it loads a skill or an agent, so the prompt a skill
+passes to an agent already holds the full path. omp does the same for agents and
+for `/skill:<name>`, but not when the model opens a skill by itself. For that
+case, `config/omp/conventions.append.md` tells omp what the path means.
+
+Do not use `${CLAUDE_SKILL_DIR}`. omp never replaces it.
 
 ## Hook System
 

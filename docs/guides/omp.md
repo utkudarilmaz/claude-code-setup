@@ -79,10 +79,9 @@ for one session:
 omp -e ./plugins/core
 ```
 
-Use `-e`, not `--plugin-dir`, which does not load the hook. With `-e`, omp does
-not replace `${CLAUDE_PLUGIN_ROOT}` in skills. To test the paths too, add your
-checkout as the marketplace with `omp plugin marketplace add <path>` and install
-`core` from it.
+Use `-e`, not `--plugin-dir`, which does not load the hook. Run
+`make update-omp` first, because the notes in `AGENTS.md` tell omp how to read the
+plugin's names and paths.
 
 ## Hooks
 
@@ -106,5 +105,5 @@ set with `completion.notify`, `ask.notify` and `error.notify`.
 | Hooks of other Claude Code plugins | Run | Do not run, because omp does not read `hooks.json` |
 
 The skills name agents the Claude Code way, as `core:<name>`. The notes in
-`config/omp/conventions.append.md` tell omp how to read those names, so run
+`config/omp/conventions.append.md` tell omp how to read those names and the plugin's file paths, so run
 `make update-omp` on every machine that uses the plugin.

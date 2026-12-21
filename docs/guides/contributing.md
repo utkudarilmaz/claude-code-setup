@@ -34,9 +34,8 @@
 2. The skill works as `/core:<name>`, and as `/<name>` unless another command
    has the same name
 3. In a prompt passed to an agent, point at reference files with
-   `${CLAUDE_PLUGIN_ROOT}/skills/<skill>/references/<file>.md`. Claude Code and
-   omp replace it when they load the skill. Do not use `${CLAUDE_SKILL_DIR}`,
-   which omp does not replace
+   `${CLAUDE_PLUGIN_ROOT}/skills/<skill>/references/<file>.md`. Do not use
+   `${CLAUDE_SKILL_DIR}`, which omp does not replace
 
 ### New Hook
 
