@@ -56,7 +56,7 @@ Task tool with subagent_type="core:tester"
 prompt: "Perform comprehensive test audit of all repository areas.
 Create a TodoWrite plan with one item per testing aspect, then process sequentially.
 Enforce minimum 50% overall project code coverage.
-Consult ${CLAUDE_SKILL_DIR}/references/comprehensive-mode.md for the full aspect checklist, coverage requirements, and execution flow."
+Consult ${CLAUDE_PLUGIN_ROOT}/skills/tester/references/comprehensive-mode.md for the full aspect checklist, coverage requirements, and execution flow."
 ```
 
 For detailed testing aspects checklist and example plan, consult **`references/comprehensive-mode.md`**.

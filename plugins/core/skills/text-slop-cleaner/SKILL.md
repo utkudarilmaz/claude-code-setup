@@ -59,7 +59,7 @@ licence headers, or doc comments a toolchain requires.
 Never change code behaviour and never edit string literals.
 Apply the changes directly. Report what changed, what was protected,
 and the word count before and after.
-Consult ${CLAUDE_SKILL_DIR}/references/slop-patterns.md for the full pattern list."
+Consult ${CLAUDE_PLUGIN_ROOT}/skills/text-slop-cleaner/references/slop-patterns.md for the full pattern list."
 ```
 
 **What the cascade picks:**
@@ -91,7 +91,7 @@ licence headers, or doc comments a toolchain requires.
 Never change code behaviour and never edit string literals.
 Apply the changes directly. Report what changed, what was protected,
 and the word count before and after.
-Consult ${CLAUDE_SKILL_DIR}/references/slop-patterns.md for the full pattern list."
+Consult ${CLAUDE_PLUGIN_ROOT}/skills/text-slop-cleaner/references/slop-patterns.md for the full pattern list."
 ```
 
 **Scope examples:**
@@ -129,7 +129,7 @@ command, path, and number exactly as written.
 Never add headings, sections, or summaries that were not there.
 Apply the changes directly. Report per file, then a total word count
 before and after.
-Consult ${CLAUDE_SKILL_DIR}/references/slop-patterns.md for the full pattern list."
+Consult ${CLAUDE_PLUGIN_ROOT}/skills/text-slop-cleaner/references/slop-patterns.md for the full pattern list."
 ```
 
 ### Check: `/text-slop-cleaner check`
@@ -147,7 +147,7 @@ Apply the 100% necessary rule to comments and show the verification
 against the code for each one you would cut.
 For each finding show the current text and the proposed replacement.
 List protected content you would leave alone and why.
-Consult ${CLAUDE_SKILL_DIR}/references/slop-patterns.md for the full pattern list."
+Consult ${CLAUDE_PLUGIN_ROOT}/skills/text-slop-cleaner/references/slop-patterns.md for the full pattern list."
 ```
 
 ## What Is Protected

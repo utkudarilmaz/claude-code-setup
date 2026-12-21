@@ -1,27 +1,32 @@
 # Makefile Commands
 
 Agents, skills and hooks reach each machine through the `core` plugin, so the
-Makefile only syncs the two files a plugin cannot ship: `settings.json` and
-`CLAUDE.md`. It also cleans up homes that were synced the old way.
+Makefile only syncs what a plugin cannot ship: settings and conventions.
 
-## Sync Commands
+Every command names its harness. There is no command that changes both.
 
-```bash
-make update-config    # Run update-settings and update-claude-md
-make update-settings  # Merge config/settings.json into the home's settings.json
-make update-claude-md # Copy config/CLAUDE.md
-```
+| Task | Claude Code | omp |
+|------|-------------|-----|
+| Sync the home | `make update-claude` | `make update-omp` |
+| Show whether it matches the repo | `make status-claude` | `make status-omp` |
+| Show what a sync would change | `make diff-claude` | `make diff-omp` |
+| Make a timestamped backup | `make backup-claude` | `make backup-omp` |
 
-Each of the two targets under `update-config` can be run alone and touches
-only its own file.
+`make test` runs every `tests/*/*.test.sh` suite, and `make help` lists the
+commands.
+
+## Claude Code
+
+`make update-claude` merges `config/claude/settings.json` into the home's
+`settings.json` and copies `config/shared/conventions.md` to its `CLAUDE.md`.
 
 ### settings.json Merge
 
-`update-settings` builds the target `settings.json` from three layers with
-`scripts/apply-settings.sh`. Later layers win:
+`update-claude` builds the target `settings.json` from three layers with
+`scripts/claude/apply-settings.sh`. Later layers win:
 
 1. The current target `settings.json`, with its machine-local keys
-2. The repo base, `config/settings.json`
+2. The repo base, `config/claude/settings.json`
 3. The home's own `settings.overrides.json`, if it exists
 
 The rules:
@@ -70,7 +75,7 @@ level and no status line:
 
 Settings that Claude Code saves for you, such as `/effort` or a plugin you
 turn on in `/plugin`, are written to `settings.json`. If the repo also sets
-that key, the next `make update-settings` puts the repo value back. Move the
+that key, the next `make update-claude` puts the repo value back. Move the
 value into the overrides file to keep it.
 
 ### Clearing Old Keys
@@ -81,81 +86,59 @@ keys that neither the repo nor the overrides file sets. Split the keys with
 spaces or commas:
 
 ```bash
-make update-settings DRY_RUN=1 PRUNE="modelSettings enabledPlugins"  # Preview
-make update-settings PRUNE="modelSettings enabledPlugins"
+make update-claude DRY_RUN=1 PRUNE="modelSettings enabledPlugins"  # Preview
+make update-claude PRUNE="modelSettings enabledPlugins"
 ```
 
 Move anything you want to keep into the overrides file first. `PRUNE` refuses
 `env`, because that is where local secrets live.
 
+## omp
+
+`make update-omp` merges `config/omp/config.json` into the home's `config.yml`
+with `scripts/omp/apply-config.sh`, and writes `AGENTS.md` from
+`config/shared/conventions.md` and `config/omp/conventions.append.md`.
+
+Each top-level key in `config.json` is an omp setting that holds a map. The
+script reads the current map with `omp config get`, puts the repo entries on
+top, and saves it with `omp config set`. Entries that only the home has are
+kept. `omp` and `jq` are required.
+
+`make backup-omp` copies only the two files that `make update-omp` writes.
+
 ## What the Makefile Does Not Do
 
-The Makefile writes only inside `TARGET_DIR`, plus `~/.claude-backups` for
-`make backup`. It does not install programs, third-party skills, or MCP
-servers, and it never touches `.claude.json`. Set those up by hand:
+The Makefile writes only inside `CLAUDE_DIR` or `OMP_DIR`, plus the backup
+folders. It does not install programs, plugins, third-party skills, or MCP
+servers, and it never touches `.claude.json` or omp's `mcp.json`. Set those up
+by hand:
 
+- [Claude Code](../guides/claude-code.md) and [omp](../guides/omp.md) - the
+  `core` plugin
 - [External Tools](../guides/external-tools.md) - Node.js, language servers,
   the claudish model server, and third-party skills
-- [MCP Servers](mcp-servers.md) - `claude mcp add` steps for each server
-
-## Moving From the Old File Sync
-
-```bash
-make migrate DRY_RUN=1   # List what would go
-make migrate             # Ask, back up the home, then remove the old copies
-```
-
-Before the plugin, the Makefile copied agents, skills and hooks into the home
-and wired the hooks in `settings.json`. `make migrate` asks first, makes a
-backup with `make backup`, then runs `scripts/migrate.sh`, which:
-
-- removes each `agents/`, `skills/` and `hooks/` entry in the home whose name
-  the plugin ships, plus the old `agents/security-review.md` and
-  `skills/security-review/`
-- removes the hook entries in `settings.json` whose command runs one of the
-  plugin's scripts from `<home>/hooks/`, then any matcher group or event that
-  this left empty
-
-Anything else in the home stays, including your own agents, skills and hooks.
-It stops when the backup fails, when `TARGET_DIR` is empty, or when the home
-is missing, is `/`, or is inside the plugin. When `agents/`, `skills/` or `hooks/` is a symlink, it leaves that
-folder alone and names the files to remove by hand. `FORCE=1` skips the
-question. Running it again does nothing.
-
-## Utility Commands
-
-```bash
-make status    # Show whether settings.json and CLAUDE.md match, and whether migrate is needed
-make diff      # Show what update-config would change
-make backup    # Create a timestamped backup of the home in ~/.claude-backups
-make test      # Run all tests/*.test.sh suites
-make help      # Display all commands
-```
-
-`make status` calls `settings.json` synced when an update would change
-nothing, so local keys and overrides do not count as a difference. `make diff`
-prints the same diff as `make update-settings DRY_RUN=1`, with `env` values
-hidden, then the `CLAUDE.md` diff.
+- [MCP Servers](mcp-servers.md) - steps for each server
 
 ## Options
 
 | Option | Description |
 |--------|-------------|
-| `TARGET_DIR=<path>` | Sync a Claude home other than `~/.claude` |
+| `CLAUDE_DIR=<path>` | Use a Claude Code home other than `~/.claude` |
+| `OMP_DIR=<path>` | Use an omp agent directory other than `~/.omp/agent` |
 | `DRY_RUN=1` | Preview changes without writing |
-| `FORCE=1` | Skip confirmation prompts |
-| `PRUNE="<keys>"` | With `update-settings` or `update-config`, clear stale leaves under these top-level keys once |
-| `BACKUP_DIR=<path>` | Where `make backup` and `make migrate` put backups (default `~/.claude-backups`) |
+| `PRUNE="<keys>"` | With `update-claude`, clear stale leaves under these top-level keys once |
+| `CLAUDE_BACKUP_DIR=<path>` | Where `backup-claude` puts backups (default `~/.claude-backups`) |
+| `OMP_BACKUP_DIR=<path>` | Where `backup-omp` puts backups (default `~/.omp-backups`) |
 
 To keep more than one Claude home, such as a work and a personal profile, sync
-each one with its own `TARGET_DIR`:
+each one with its own `CLAUDE_DIR`:
 
 ```bash
-make update-config TARGET_DIR=$HOME/.claude-personal
+make update-claude CLAUDE_DIR=$HOME/.claude-personal
 ```
 
 ## Status Legend
 
 - **Green (●)** - In sync with the repo
-- **Yellow (●)** - Differs from the repo, or old copies are still there
+- **Yellow (●)** - Differs from the repo
 - **Red (●)** - Missing from the home

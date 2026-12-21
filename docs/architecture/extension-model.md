@@ -1,7 +1,8 @@
 # Extension Architecture
 
 Agents, skills and hooks ship as the `core` plugin in `plugins/core/`. The
-marketplace in `.claude-plugin/marketplace.json` lists it.
+marketplace in `.claude-plugin/marketplace.json` lists it. Claude Code and omp
+both install the plugin from there.
 
 ## Two-Tier Extension Model
 
@@ -38,10 +39,14 @@ flows) lives in the skill's `references/` folder.
 | Agent | `core:<name>` | `subagent_type="core:docs"` |
 | Skill | `/<name>`, or `/core:<name>` | `/docs`, `/core:docs` |
 
+In omp an agent is `<name>` and a skill is `/skill:<name>`. The plugin always uses
+the Claude Code names, and `config/omp/conventions.append.md` tells omp how to
+read them.
+
 The bare skill name works unless another command has the same name.
 `/core:<name>` always works. A skill must never take the name of a built-in
 command. That is why the security skill is `/security-audit`, not
-`/security-review`. `tests/plugin-manifest.test.sh` keeps the list of built-in
+`/security-review`. `tests/shared/plugin-manifest.test.sh` keeps the list of built-in
 names.
 
 One skill calls another with the Skill tool and the `core:` name, as
@@ -50,31 +55,40 @@ One skill calls another with the Skill tool and the `core:` name, as
 ## Path Resolution
 
 Plugin files are installed into a cache folder, so no path may point at
-`~/.claude`. Two variables give the real location:
-
-| Variable | Points at | Used in |
-|----------|-----------|---------|
-| `${CLAUDE_SKILL_DIR}` | The running skill's folder | SKILL.md, for its own `references/` |
-| `${CLAUDE_PLUGIN_ROOT}` | `plugins/core/` as installed | SKILL.md for another skill's files, agents, `hooks.json` |
-
-Claude Code replaces both in a skill when it loads it, so the prompt a skill
-passes to an agent already holds the full path. For example:
+`~/.claude` or `~/.omp`. Start every path with `${CLAUDE_PLUGIN_ROOT}`, which is
+`plugins/core/` as installed. Claude Code and omp both replace it when they load
+a skill or an agent, so the prompt a skill passes to an agent already holds the
+full path. For example:
 
 ```
-Consult ${CLAUDE_SKILL_DIR}/references/comprehensive-mode.md
-Consult ${CLAUDE_PLUGIN_ROOT}/skills/code-slop-cleaner/references/change-patterns.md
+Consult ${CLAUDE_PLUGIN_ROOT}/skills/docs/references/comprehensive-mode.md
 ```
+
+Do not use `${CLAUDE_SKILL_DIR}`. omp does not replace it.
 
 ## Hook System
 
-Hooks are wired in `plugins/core/hooks/hooks.json`, not in `settings.json`:
+Each harness has its own hook folder, and its manifest points only at that
+folder:
+
+| Folder | Holds | Loaded through |
+|--------|-------|----------------|
+| `hooks/shared/` | Scripts with the rules both harnesses enforce | The two folders below |
+| `hooks/claude/` | `hooks.json` and scripts only Claude Code needs | `hooks` in `.claude-plugin/plugin.json` |
+| `hooks/omp/` | `core-hooks.ts` | `omp.extensions` in `package.json` |
+
+An install copies all three folders, but a harness never loads the other one's
+files. Keep hooks out of `hooks/hooks.json`, `hooks/pre/` and `hooks/post/`,
+because a harness loads those by default.
+
+Claude Code hooks are wired in `plugins/core/hooks/claude/hooks.json`:
 
 ```json
 {
   "hooks": {
     "PreToolUse": [{
       "matcher": "Edit|Write",
-      "hooks": [{"type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/sensitive-file-protection.sh\""}]
+      "hooks": [{"type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/shared/sensitive-file-protection.sh\""}]
     }]
   }
 }
@@ -84,13 +98,16 @@ Quote the command, because the plugin path can hold spaces. PreToolUse hooks
 get the tool call as JSON on stdin and exit with code 2 to block it. Scripts
 must be executable and run on macOS and Linux.
 
+The omp hook passes the same JSON to the shared scripts and blocks the call when
+one exits with code 2.
+
 ### Current Hooks
 
-| Hook | Event and matcher | Purpose | Platform Support |
+| Hook | Claude Code event and matcher | Purpose | Platform Support |
 |------|-------------------|---------|------------------|
 | `sensitive-file-protection` | PreToolUse, `Edit\|Write` | Blocks writes to protected files (.env, credentials, secrets, lock files; .env.example is allowed) via exit code 2 | All |
 | `dirty-merge-protection` | PreToolUse, `Bash` | Blocks `git merge` and `gh pr merge` while the repo has uncommitted changes (merge `--abort`, `--continue`, and `--quit` are allowed) via exit code 2 | All |
-| `notification` | Notification, any | Plays a sound when Claude Code sends a notification | macOS (afplay), Linux (paplay/aplay) |
+| `notification` | Notification, any | Plays a sound when Claude Code sends a notification. omp has its own | macOS (afplay), Linux (paplay/aplay) |
 
 The notification hook tries each player in turn and stays silent when none
 works:
@@ -99,39 +116,42 @@ works:
 - Linux (PulseAudio): `paplay /usr/share/sounds/freedesktop/stereo/complete.oga`
 - Linux (ALSA): `aplay /usr/share/sounds/alsa/Front_Center.wav`
 
-[Configuration](../guides/configuration.md#current-hooks) has the details of
+[Claude Code](../guides/claude-code.md#current-hooks) has the details of
 each hook.
 
 ## Directory Structure
 
 ```
 .claude-plugin/
-└── marketplace.json            # Marketplace "claude-code-setup", lists core
+└── marketplace.json            # Marketplace "harness-setup", lists core
 plugins/core/
 ├── .claude-plugin/plugin.json  # Plugin manifest, no version
+├── package.json                # Points omp at its hook, no version
 ├── agents/<name>.md            # 13 agents, loaded as core:<name>
 ├── skills/<name>/              # 13 skills
 │   ├── SKILL.md
 │   └── references/             # Mode checklists and patterns (not in changelog or release-tag)
 ├── hooks/
-│   ├── hooks.json              # Hook wiring
-│   └── *.sh                    # 3 hook scripts
+│   ├── shared/                 # Protection scripts for both harnesses
+│   ├── claude/                 # hooks.json and notification.sh
+│   └── omp/                    # core-hooks.ts
 └── README.md
 config/
-├── settings.json               # Base settings, synced by make update-config
-└── CLAUDE.md                   # Global conventions, synced by make update-config
+├── shared/conventions.md       # Global conventions for both harnesses
+├── claude/settings.json        # Base settings, synced by make update-claude
+└── omp/                        # Agent models and omp notes, synced by make update-omp
 ```
 
-A plugin cannot ship `settings.json` or `CLAUDE.md`, so those two live in
-`config/`. The status line in `config/settings.json` is described in
-[Configuration](../guides/configuration.md#statusline-configuration).
+A plugin cannot ship settings or global conventions, so those live in
+`config/`. The status line in `config/claude/settings.json` is described in
+[Claude Code](../guides/claude-code.md#statusline-configuration).
 
 ## Flow Example
 
 1. User invokes `/docs all`
 2. The skill (`skills/docs/SKILL.md`) parses the arguments and picks comprehensive mode
 3. The skill dispatches `core:docs` via the Task tool. The prompt points at
-   `${CLAUDE_SKILL_DIR}/references/comprehensive-mode.md`, already resolved
-   to the full path
+   `${CLAUDE_PLUGIN_ROOT}/skills/docs/references/comprehensive-mode.md`,
+   already resolved to the full path
 4. The agent (`agents/docs.md`) reads that checklist, creates a TodoWrite plan, and runs the documentation tasks
 5. The agent completes the work and returns a summary

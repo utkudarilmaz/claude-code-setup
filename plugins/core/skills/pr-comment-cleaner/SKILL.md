@@ -45,7 +45,7 @@ Apply the edits directly, then review your own git diff to confirm
 only comment lines in scoped files changed. Never commit, push, or
 stash; the main conversation does that. Report removed, rewritten,
 kept, and protected comments.
-Consult ${CLAUDE_SKILL_DIR}/references/comment-necessity.md for the full pattern list."
+Consult ${CLAUDE_PLUGIN_ROOT}/skills/pr-comment-cleaner/references/comment-necessity.md for the full pattern list."
 ```
 
 ### Pull request: `/pr-comment-cleaner <number|url>`
@@ -67,7 +67,7 @@ literals.
 Apply the edits directly on the PR branch. Never commit, push,
 stash, or switch back; the main conversation does that. Say in the
 report that the repository is now on the PR branch.
-Consult ${CLAUDE_SKILL_DIR}/references/comment-necessity.md for the full pattern list."
+Consult ${CLAUDE_PLUGIN_ROOT}/skills/pr-comment-cleaner/references/comment-necessity.md for the full pattern list."
 ```
 
 ### Scoped: `/pr-comment-cleaner <path>`
@@ -90,7 +90,7 @@ or padded. Never touch protected content, code, or string literals.
 Apply the edits directly. Never commit, push, or stash; the main
 conversation does that. Report removed, rewritten, kept, and
 protected comments.
-Consult ${CLAUDE_SKILL_DIR}/references/comment-necessity.md for the full pattern list."
+Consult ${CLAUDE_PLUGIN_ROOT}/skills/pr-comment-cleaner/references/comment-necessity.md for the full pattern list."
 ```
 
 **Scope examples:**
@@ -115,7 +115,7 @@ For each finding show the comment, its file and line, whether this
 PR introduced it, and the removal or the proposed rewrite, with the
 verification that backs it. List protected comments left alone, and
 for each comment you would keep name the fact that keeps it.
-Consult ${CLAUDE_SKILL_DIR}/references/comment-necessity.md for the full pattern list."
+Consult ${CLAUDE_PLUGIN_ROOT}/skills/pr-comment-cleaner/references/comment-necessity.md for the full pattern list."
 ```
 
 ## After the Agent Returns

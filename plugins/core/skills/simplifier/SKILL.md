@@ -54,7 +54,7 @@ Perform a planned, modular code quality audit covering the entire repository.
 Task tool with subagent_type="core:simplifier"
 prompt: "Perform comprehensive code quality audit of the entire repository.
 Create a TodoWrite plan with one item per module or package, then process sequentially.
-Consult ${CLAUDE_SKILL_DIR}/references/comprehensive-mode.md for the quality aspect checklist and execution flow.
+Consult ${CLAUDE_PLUGIN_ROOT}/skills/simplifier/references/comprehensive-mode.md for the quality aspect checklist and execution flow.
 Do not skip any area. Continue until ALL areas are reviewed."
 ```
 

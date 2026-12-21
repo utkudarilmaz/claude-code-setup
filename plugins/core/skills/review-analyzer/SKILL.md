@@ -71,7 +71,7 @@ a change, or run the check that would settle the verdict.
 Explain every issue, the reviewer's fix, and your suggested fix in
 plain language for a reader who has never seen this codebase. Never
 write simply, just, obviously, of course, or as you know.
-Consult ${CLAUDE_SKILL_DIR}/references/fix-validity-patterns.md for what makes a proposed
+Consult ${CLAUDE_PLUGIN_ROOT}/skills/review-analyzer/references/fix-validity-patterns.md for what makes a proposed
 fix partial or invalid.
 Report only. Change nothing. Write no files. Terminal output only.
 Return the whole report; it will be shown to the user unchanged."
@@ -113,7 +113,7 @@ a change, or run the check that would settle the verdict.
 Explain every issue, the reviewer's fix, and your suggested fix in
 plain language for a reader who has never seen this codebase. Never
 write simply, just, obviously, of course, or as you know.
-Consult ${CLAUDE_SKILL_DIR}/references/fix-validity-patterns.md for what makes a proposed
+Consult ${CLAUDE_PLUGIN_ROOT}/skills/review-analyzer/references/fix-validity-patterns.md for what makes a proposed
 fix partial or invalid.
 Report only. Change nothing. Write no files. Terminal output only.
 Return the whole report; it will be shown to the user unchanged."

@@ -1,0 +1,109 @@
+#!/bin/bash
+# Tests for the omp targets in the Makefile
+# A stub stands in for omp. It keeps config.yml as JSON, which is valid YAML.
+
+REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+CONFIG="$REPO_ROOT/config/omp/config.json"
+FAILURES=0
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
+
+check() {
+  local description="$1"
+  shift
+  if "$@"; then
+    echo "PASS: $description"
+  else
+    echo "FAIL: $description"
+    FAILURES=$((FAILURES + 1))
+  fi
+}
+
+mkdir "$TMP/stubs"
+cat > "$TMP/stubs/omp" <<'STUB'
+#!/bin/bash
+file="$PI_CODING_AGENT_DIR/config.yml"
+touch "$PI_CODING_AGENT_DIR/agent.db"
+case "$1 $2" in
+  "config get") jq --arg k "$3" '{key: $k, value: getpath($k / ".")}' "$file" ;;
+  "config set")
+    [ -f "$file" ] || echo '{}' > "$file"
+    jq --arg k "$3" --argjson v "$4" 'setpath($k / "."; $v)' "$file" > "$file.tmp" && mv "$file.tmp" "$file"
+    ;;
+  *) exit 1 ;;
+esac
+STUB
+chmod +x "$TMP/stubs/omp"
+
+run_make() {
+  PATH="$TMP/stubs:$PATH" make -C "$REPO_ROOT" --no-print-directory OMP_BACKUP_DIR="$TMP/backups" "$@" 2>&1
+}
+
+value() {
+  jq -r "$1" "$HOME_DIR/config.yml"
+}
+
+# --- the repo config matches the plugin ---
+check "every agent has a model, and every model names an agent" \
+  test "$(jq -r '.["task.agentModelOverrides"] | keys[]' "$CONFIG" | LC_ALL=C sort)" = \
+  "$(for f in "$REPO_ROOT"/plugins/core/agents/*.md; do basename "$f" .md; done | LC_ALL=C sort)"
+check "every role an agent uses is defined" \
+  jq -e '(.modelRoles | keys) as $roles | [.["task.agentModelOverrides"][] | ltrimstr("@")] - $roles == []' "$CONFIG" >/dev/null
+check "the repo does not set the default model" test "$(jq '.modelRoles | has("default")' "$CONFIG")" = "false"
+
+# --- a missing home, in a path with a space ---
+HOME_DIR="$TMP/new home/agent"
+OUTPUT=$(run_make status-omp OMP_DIR="$HOME_DIR")
+check "status-omp on a missing home exits 0" test $? -eq 0
+check "status-omp calls both files missing" test "$(echo "$OUTPUT" | grep -c '(missing)')" = "2"
+run_make diff-omp OMP_DIR="$HOME_DIR" >/dev/null
+run_make update-omp OMP_DIR="$HOME_DIR" DRY_RUN=1 >/dev/null
+run_make backup-omp OMP_DIR="$HOME_DIR" >/dev/null
+check "status, diff, backup and DRY_RUN=1 do not create a missing home" test ! -e "$TMP/new home"
+
+run_make update-omp OMP_DIR="$HOME_DIR" >/dev/null
+check "update-omp sets the model roles" test "$(value .modelRoles.opus)" = "$(jq -r .modelRoles.opus "$CONFIG")"
+check "update-omp writes the conventions and the omp notes" \
+  bash -c 'cat "$0/shared/conventions.md" "$0/omp/conventions.append.md" | cmp -s - "$1/AGENTS.md"' "$REPO_ROOT/config" "$HOME_DIR"
+
+# --- an existing home keeps its own values ---
+HOME_DIR="$TMP/home"
+mkdir "$HOME_DIR"
+echo '{"symbolPreset":"nerd","modelRoles":{"default":"x/y","opus":"old/model"},"task":{"agentModelOverrides":{"mine":"@smol","docs":"@smol"}}}' > "$HOME_DIR/config.yml"
+echo "local edit" > "$HOME_DIR/AGENTS.md"
+cp -R "$HOME_DIR" "$TMP/before"
+
+OUTPUT=$(run_make update-omp OMP_DIR="$HOME_DIR" DRY_RUN=1)
+check "DRY_RUN=1 names both settings" test "$(echo "$OUTPUT" | grep -c '^Would update: config.yml')" = "2"
+check "DRY_RUN=1 leaves config.yml alone" cmp -s "$TMP/before/config.yml" "$HOME_DIR/config.yml"
+check "DRY_RUN=1 leaves AGENTS.md alone" cmp -s "$TMP/before/AGENTS.md" "$HOME_DIR/AGENTS.md"
+check "status-omp calls both files different" \
+  test "$(run_make status-omp OMP_DIR="$HOME_DIR" | grep -c '(differs)')" = "2"
+
+run_make backup-omp OMP_DIR="$HOME_DIR" >/dev/null
+check "backup-omp copies the two synced files" \
+  test "$(cd "$TMP"/backups/omp_* && echo *)" = "AGENTS.md config.yml"
+
+run_make update-omp OMP_DIR="$HOME_DIR" >/dev/null
+check "update-omp keeps the default model" test "$(value .modelRoles.default)" = "x/y"
+check "update-omp keeps a model for a local agent" test "$(value .task.agentModelOverrides.mine)" = "@smol"
+check "update-omp keeps other settings" test "$(value .symbolPreset)" = "nerd"
+check "update-omp applies the repo model over local drift" test "$(value .task.agentModelOverrides.docs)" = "@opus"
+check "status-omp calls both files synced afterwards" \
+  test "$(run_make status-omp OMP_DIR="$HOME_DIR" | grep -c '(synced)')" = "2"
+check "a second update-omp changes nothing" \
+  test "$(run_make update-omp OMP_DIR="$HOME_DIR" | grep -c '^Unchanged')" = "2"
+
+# --- omp is required ---
+mkdir "$TMP/bin"
+ln -s "$(command -v jq)" "$TMP/bin/jq"
+OUTPUT=$(PATH="$TMP/bin:/usr/bin:/bin" bash "$REPO_ROOT/scripts/omp/apply-config.sh" "$CONFIG" "$TMP/none" 2>&1)
+check "without omp the script fails and says why" \
+  bash -c '[ "$0" -ne 0 ] && echo "$1" | grep -q "omp is required"' "$?" "$OUTPUT"
+
+echo ""
+if [ "$FAILURES" -gt 0 ]; then
+  echo "$FAILURES test(s) failed"
+  exit 1
+fi
+echo "All tests passed"

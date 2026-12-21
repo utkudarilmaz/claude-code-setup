@@ -1,0 +1,8 @@
+{
+  "name": "harness-setup-core",
+  "private": true,
+  "type": "module",
+  "omp": {
+    "extensions": ["./hooks/omp/core-hooks.ts"]
+  }
+}

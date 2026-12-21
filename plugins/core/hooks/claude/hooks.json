@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/sensitive-file-protection.sh\""
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/shared/sensitive-file-protection.sh\""
           }
         ]
       },
@@ -15,7 +15,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/dirty-merge-protection.sh\""
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/shared/dirty-merge-protection.sh\""
           }
         ]
       }
@@ -25,7 +25,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/notification.sh\""
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/claude/notification.sh\""
           }
         ]
       }
