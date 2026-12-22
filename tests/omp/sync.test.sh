@@ -83,7 +83,7 @@ check "status-omp calls both files different" \
 
 run_make backup-omp TARGET_DIR="$HOME_DIR" >/dev/null
 check "backup-omp copies the two synced files" \
-  test "$(cd "$TMP"/backups/omp_* && echo *)" = "RULES.md config.yml"
+  test "$(ls "$TMP"/backups/omp_* | LC_ALL=C sort | tr '\n' ' ')" = "RULES.md config.yml "
 
 OMP_PROFILE=work run_make update-omp TARGET_DIR="$HOME_DIR" >/dev/null
 check "update-omp writes to TARGET_DIR while a profile is active" \
