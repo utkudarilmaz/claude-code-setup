@@ -69,7 +69,7 @@ calling one missing, search the codebase for an existing implementation.
 Verify every suspicion with a search before reporting it. Name the
 existing helper, the caller, or the guarantee you found.
 Report only. Change nothing.
-Consult ${CLAUDE_SKILL_DIR}/references/change-patterns.md for the pattern list."
+Consult ${CLAUDE_PLUGIN_ROOT}/skills/code-slop-cleaner/references/change-patterns.md for the pattern list."
 ```
 
 **What the cascade picks:**
@@ -104,7 +104,7 @@ Judge coverage only for requirements the path can contain; say so when
 a requirement lives outside the reviewed path.
 Verify every suspicion with a search before reporting it.
 Report only. Change nothing.
-Consult ${CLAUDE_SKILL_DIR}/references/change-patterns.md for the pattern list."
+Consult ${CLAUDE_PLUGIN_ROOT}/skills/code-slop-cleaner/references/change-patterns.md for the pattern list."
 ```
 
 **Scope examples:**
@@ -131,7 +131,7 @@ Give every requirement a status: COVERED, PARTIAL, or MISSING. Before
 calling one missing, search the codebase for an existing implementation.
 Verify every suspicion with a search before reporting it.
 Report only. Do not post comments and do not change the PR.
-Consult ${CLAUDE_SKILL_DIR}/references/change-patterns.md for the pattern list."
+Consult ${CLAUDE_PLUGIN_ROOT}/skills/code-slop-cleaner/references/change-patterns.md for the pattern list."
 ```
 
 ### Ticket: `/code-slop-cleaner <ticket-url>`
@@ -153,7 +153,7 @@ Give every requirement a status: COVERED, PARTIAL, or MISSING. Before
 calling one missing, search the codebase for an existing implementation.
 Verify every suspicion with a search before reporting it.
 Report only. Change nothing.
-Consult ${CLAUDE_SKILL_DIR}/references/change-patterns.md for the pattern list."
+Consult ${CLAUDE_PLUGIN_ROOT}/skills/code-slop-cleaner/references/change-patterns.md for the pattern list."
 ```
 
 ### Pull request with ticket: `/code-slop-cleaner <pr> <ticket-url>`
@@ -174,7 +174,7 @@ Give every requirement a status: COVERED, PARTIAL, or MISSING. Before
 calling one missing, search the codebase for an existing implementation.
 Verify every suspicion with a search before reporting it.
 Report only. Do not post comments and do not change the PR.
-Consult ${CLAUDE_SKILL_DIR}/references/change-patterns.md for the pattern list."
+Consult ${CLAUDE_PLUGIN_ROOT}/skills/code-slop-cleaner/references/change-patterns.md for the pattern list."
 ```
 
 ### Branch: `/code-slop-cleaner branch`
@@ -198,7 +198,7 @@ Pay attention to work added in later commits that the original scope
 does not cover. Prefer UNRELATED over UNNECESSARY when the work is
 useful but belongs elsewhere.
 Report only. Change nothing.
-Consult ${CLAUDE_SKILL_DIR}/references/change-patterns.md for the pattern list."
+Consult ${CLAUDE_PLUGIN_ROOT}/skills/code-slop-cleaner/references/change-patterns.md for the pattern list."
 ```
 
 ### Apply: `/code-slop-cleaner apply`

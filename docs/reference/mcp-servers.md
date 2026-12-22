@@ -1,8 +1,11 @@
 # MCP Servers
 
 The repo does not install or sync MCP servers. Add the ones you want on each
-machine by hand with `claude mcp add`. Claude Code stores user-scoped servers
-in `.claude.json`:
+machine by hand. The steps for each server are for Claude Code. The
+[omp](#omp) section covers the same servers.
+
+In Claude Code, use `claude mcp add`. It stores user-scoped servers in
+`.claude.json`:
 
 - Default home: `~/.claude.json`
 - Custom home (`CLAUDE_CONFIG_DIR`, for example `~/.claude-personal`):
@@ -123,13 +126,13 @@ This needs the [Stripe CLI](../guides/external-tools.md#stripe-cli).
    ```bash
    claude plugin uninstall stripe@claude-plugins-official
    claude plugin install stripe@anthropic-plugin-directory
-   make update-settings
+   make update-claude
    ```
 3. Start a new Claude Code session. Run `/mcp`, pick `plugin:stripe:stripe`, and
    choose Authenticate. Sign in to Stripe in the browser and pick the account.
 4. Run `/mcp` again and check that the server is connected.
 
-The repo `settings.json` does not set this plugin ID, so `make update-settings`
+The repo `settings.json` does not set this plugin ID, so `make update-claude`
 keeps it.
 
 To remove it: `claude plugin uninstall stripe@anthropic-plugin-directory`.
@@ -138,7 +141,7 @@ To remove it: `claude plugin uninstall stripe@anthropic-plugin-directory`.
 
 The repo `settings.json` lists `stripe@claude-plugins-official` but turns it
 off, so turning it on in `/plugin` gets undone by the next
-`make update-settings`.
+`make update-claude`.
 
 1. Turn it on in the home's `settings.overrides.json`:
    ```json
@@ -149,12 +152,12 @@ off, so turning it on in `/plugin` gets undone by the next
    }
    ```
    See [Per-Machine Overrides](makefile.md#per-machine-overrides).
-2. Run `make update-settings`, or `make update-settings TARGET_DIR=<home>` for a
+2. Run `make update-claude`, or `make update-claude TARGET_DIR=<home>` for a
    custom home.
 3. Sign in from `/mcp` as in steps 3 and 4 above.
 
 To remove it, set the value back to `false` in `settings.overrides.json` and
-run `make update-settings`.
+run `make update-claude`.
 
 #### Telemetry
 
@@ -180,3 +183,36 @@ To remove it: `claude mcp remove stripe --scope user`.
 The server can create, change, and refund live objects. Pick a sandbox or test
 mode account when you sign in, and switch to a live account only when you need
 it.
+
+## omp
+
+omp does not read `.claude.json`. Put your servers in
+`~/.omp/agent/mcp.json`, or use `/mcp add` inside omp:
+
+```json
+{
+  "mcpServers": {
+    "terraform": {
+      "type": "stdio",
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "-e", "TFE_TOKEN", "-e", "TFE_ADDRESS", "hashicorp/terraform-mcp-server"]
+    },
+    "stripe": {
+      "type": "http",
+      "url": "https://mcp.stripe.com"
+    }
+  }
+}
+```
+
+- **terraform:** set up Docker and the token file as in [terraform](#terraform).
+  omp must start from a shell that has `TFE_TOKEN`.
+- **stripe:** run `/mcp reauth stripe` to sign in. To get the Stripe skills too,
+  leave `stripe` out of `mcp.json` and install the plugin. Its server is named
+  `stripe:stripe`, so sign in with `/mcp reauth stripe:stripe`:
+  ```bash
+  omp plugin marketplace add anthropics/claude-plugins-official
+  omp plugin install stripe@claude-plugins-official
+  ```
+
+Run `/mcp list` to check the connections.

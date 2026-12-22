@@ -1,7 +1,7 @@
 #!/bin/bash
 # Tests for the marketplace and the core plugin layout
 
-REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 PLUGIN="$REPO_ROOT/plugins/core"
 MARKETPLACE="$REPO_ROOT/.claude-plugin/marketplace.json"
 FAILURES=0
@@ -40,9 +40,9 @@ check "the marketplace and plugin.json describe core the same way" \
 
 MARKETPLACE_NAME=$(jq -r .name "$MARKETPLACE")
 check "base settings enable core under the marketplace's own name" \
-  test "$(jq -r --arg k "core@$MARKETPLACE_NAME" '.enabledPlugins[$k]' "$REPO_ROOT/config/settings.json")" = "true"
+  test "$(jq -r --arg k "core@$MARKETPLACE_NAME" '.enabledPlugins[$k]' "$REPO_ROOT/config/claude/settings.json")" = "true"
 check "base settings fetch the marketplace from the plugin's repository" \
-  test "https://github.com/$(jq -r --arg m "$MARKETPLACE_NAME" '.extraKnownMarketplaces[$m].source.repo' "$REPO_ROOT/config/settings.json")" = "$(jq -r .repository "$PLUGIN/.claude-plugin/plugin.json")"
+  test "https://github.com/$(jq -r --arg m "$MARKETPLACE_NAME" '.extraKnownMarketplaces[$m].source.repo' "$REPO_ROOT/config/claude/settings.json")" = "$(jq -r .repository "$PLUGIN/.claude-plugin/plugin.json")"
 
 # --- skills ---
 for skill in "$PLUGIN"/skills/*/; do
@@ -85,7 +85,7 @@ unrooted_refs=$(
         line = $0
         while (match(line, /[^ "`(*]*references\/[A-Za-z0-9_.-]+/)) {
           ref = substr(line, RSTART, RLENGTH)
-          if (ref !~ /^[$][{]CLAUDE_(SKILL_DIR|PLUGIN_ROOT)[}]\//) print skill ": " ref
+          if (ref !~ /^[$][{]CLAUDE_PLUGIN_ROOT[}]\//) print skill ": " ref
           line = substr(line, RSTART + RLENGTH)
         }
       }
@@ -95,7 +95,7 @@ unrooted_refs=$(
     grep -oE '[^ "`(*]*references/[A-Za-z0-9_.-]+' "$agent" | grep -vE '^[$][{]CLAUDE_PLUGIN_ROOT[}]/' | sed "s|^|$(basename "$agent"): |"
   done
 )
-check "every references/ path an agent reads starts at \${CLAUDE_SKILL_DIR} or \${CLAUDE_PLUGIN_ROOT}" test -z "$unrooted_refs"
+check "every references/ path an agent reads starts at \${CLAUDE_PLUGIN_ROOT}" test -z "$unrooted_refs"
 [ -n "$unrooted_refs" ] && echo "  unrooted: $unrooted_refs"
 
 # --- agents ---
@@ -119,30 +119,41 @@ missing_paths=$(
   grep -rhoE '\$\{CLAUDE_PLUGIN_ROOT\}/[A-Za-z0-9_./-]+' "$PLUGIN" | sort -u | while read -r ref; do
     test -e "$PLUGIN/${ref#\$\{CLAUDE_PLUGIN_ROOT\}/}" || echo "$ref"
   done
-  for skill in "$PLUGIN"/skills/*/; do
-    grep -hoE '\$\{CLAUDE_SKILL_DIR\}/[A-Za-z0-9_./-]+' "$skill/SKILL.md" | sort -u | while read -r ref; do
-      test -e "$skill/${ref#\$\{CLAUDE_SKILL_DIR\}/}" || echo "$skill: $ref"
-    done
-  done
 )
-check "every \${CLAUDE_PLUGIN_ROOT} and \${CLAUDE_SKILL_DIR} path exists" test -z "$missing_paths"
+check "every \${CLAUDE_PLUGIN_ROOT} path exists" test -z "$missing_paths"
 [ -n "$missing_paths" ] && echo "  missing: $missing_paths"
 
-# --- hooks ---
+check "no plugin file uses \${CLAUDE_SKILL_DIR}, which omp does not replace" \
+  bash -c '! grep -rqF "CLAUDE_SKILL_DIR" "$0"' "$PLUGIN"
+
+# --- each harness loads its own hooks ---
+check "Claude Code loads hooks/claude/hooks.json" \
+  test "$(jq -r .hooks "$PLUGIN/.claude-plugin/plugin.json")" = "./hooks/claude/hooks.json"
+check "omp loads hooks/omp/core-hooks.ts" \
+  test "$(jq -c .omp.extensions "$PLUGIN/package.json")" = '["./hooks/omp/core-hooks.ts"]'
+check "package.json pins no version" test "$(jq 'has("version")' "$PLUGIN/package.json")" = "false"
+check "no hook sits where a harness loads it by default" \
+  bash -c '! ls "$0/hooks/hooks.json" "$0/hooks/pre" "$0/hooks/post" 2>/dev/null | grep -q .' "$PLUGIN"
+for script in "$PLUGIN"/hooks/shared/*.sh; do
+  check "the omp hook runs $(basename "$script")" \
+    grep -qF "\"$(basename "$script")\"" "$PLUGIN/hooks/omp/core-hooks.ts"
+done
+
+# --- Claude Code hooks ---
 while IFS= read -r command; do
   script="$PLUGIN/${command#*\$\{CLAUDE_PLUGIN_ROOT\}/}"
   script="${script%\"}"
   check "hook $(basename "$script") is executable" test -x "$script"
-done < <(jq -r '.hooks[][].hooks[].command' "$PLUGIN/hooks/hooks.json")
+done < <(jq -r '.hooks[][].hooks[].command' "$PLUGIN/hooks/claude/hooks.json")
 
-for script in "$PLUGIN"/hooks/*.sh; do
+for script in "$PLUGIN"/hooks/shared/*.sh "$PLUGIN"/hooks/claude/*.sh; do
   check "hook $(basename "$script") is wired in hooks.json" \
-    grep -qF "/hooks/$(basename "$script")" "$PLUGIN/hooks/hooks.json"
+    grep -qF "/hooks/${script#"$PLUGIN"/hooks/}" "$PLUGIN/hooks/claude/hooks.json"
 done
 
 hook_matcher() {
-  jq -r --arg e "$1" --arg s "/hooks/$2" \
-    '.hooks[$e][]? | select(any(.hooks[]; .command | contains($s))) | .matcher // "(any)"' "$PLUGIN/hooks/hooks.json"
+  jq -r --arg e "$1" --arg s "/$2" \
+    '.hooks[$e][]? | select(any(.hooks[]; .command | contains($s))) | .matcher // "(any)"' "$PLUGIN/hooks/claude/hooks.json"
 }
 
 check "sensitive-file-protection runs before Edit and Write" \
@@ -163,7 +174,7 @@ touch "$TMP/dirty/new.txt"
 
 run_wired_hook() {
   local command
-  command=$(jq -r --arg s "/hooks/$1" '.hooks[][].hooks[].command | select(contains($s))' "$PLUGIN/hooks/hooks.json")
+  command=$(jq -r --arg s "/$1" '.hooks[][].hooks[].command | select(contains($s))' "$PLUGIN/hooks/claude/hooks.json")
   [ -z "$command" ] && echo "not wired" && return
   printf '%s' "$2" | CLAUDE_PLUGIN_ROOT="$TMP/root parent/plugin root" PATH="$TMP/stubs:$PATH" sh -c "$command" >/dev/null 2>&1
   echo $?

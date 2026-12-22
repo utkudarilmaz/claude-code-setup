@@ -4,8 +4,9 @@
   "author": {
     "name": "Utku Darilmaz"
   },
-  "homepage": "https://github.com/utkudarilmaz/claude-code-setup",
-  "repository": "https://github.com/utkudarilmaz/claude-code-setup",
+  "homepage": "https://github.com/utkudarilmaz/harness-setup",
+  "repository": "https://github.com/utkudarilmaz/harness-setup",
   "license": "MIT",
+  "hooks": "./hooks/claude/hooks.json",
   "keywords": ["agents", "skills", "hooks", "code-review", "docs", "testing"]
 }

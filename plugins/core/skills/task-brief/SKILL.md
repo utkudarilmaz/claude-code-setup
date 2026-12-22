@@ -33,7 +33,7 @@ from branches, commits, and pull requests that mention the task. If it is
 started or done, add Where it stands: the chosen solution read from the
 actual code, why it was chosen from recorded reasons only, what happened
 with dates and links, and what is left or the result.
-Follow ${CLAUDE_SKILL_DIR}/references/brief-template.md
+Follow ${CLAUDE_PLUGIN_ROOT}/skills/task-brief/references/brief-template.md
 for the sections and word budgets. Stay under 900 words, checked
 with wc -w. Plain English for a reader new to this codebase.
 Publish the page as an artifact, or write it to a temp file when the
@@ -61,7 +61,7 @@ from branches, commits, and pull requests that mention the task. If it is
 started or done, add Where it stands: the chosen solution read from the
 actual code, why it was chosen from recorded reasons only, what happened
 with dates and links, and what is left or the result.
-Follow ${CLAUDE_SKILL_DIR}/references/brief-template.md
+Follow ${CLAUDE_PLUGIN_ROOT}/skills/task-brief/references/brief-template.md
 for the sections and word budgets. Stay under 900 words, checked
 with wc -w. Plain English for a reader new to this codebase.
 Publish the page as an artifact, or write it to a temp file when the

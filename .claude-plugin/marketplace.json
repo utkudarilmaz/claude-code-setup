@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
-  "name": "claude-code-setup",
-  "description": "One shared Claude Code setup of agents, skills and hooks for every machine",
+  "name": "harness-setup",
+  "description": "One shared setup of agents, skills and hooks for Claude Code and omp on every machine",
   "owner": {
     "name": "Utku Darilmaz"
   },

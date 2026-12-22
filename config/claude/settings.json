@@ -73,7 +73,7 @@
     "marketing-skills@marketingskills": false,
     "chrome-devtools-mcp@claude-plugins-official": false,
     "skill-creator@claude-plugins-official": false,
-    "core@claude-code-setup": true
+    "core@harness-setup": true
   },
   "extraKnownMarketplaces": {
     "claude-plugins-official": {
@@ -118,10 +118,10 @@
         "repo": "gvzdv/claudish-to-english"
       }
     },
-    "claude-code-setup": {
+    "harness-setup": {
       "source": {
         "source": "github",
-        "repo": "utkudarilmaz/claude-code-setup"
+        "repo": "utkudarilmaz/harness-setup"
       },
       "autoUpdate": true
     }

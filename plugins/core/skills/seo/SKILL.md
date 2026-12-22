@@ -60,7 +60,7 @@ Perform a planned, full-project SEO/GEO/AIO audit and optimization covering ever
 Task tool with subagent_type="core:seo"
 prompt: "Perform comprehensive SEO/GEO/AIO optimization of all web content in the project.
 Create a TodoWrite plan with one item per optimization aspect, then process sequentially.
-Consult ${CLAUDE_SKILL_DIR}/references/comprehensive-mode.md for the full aspect checklist and execution flow.
+Consult ${CLAUDE_PLUGIN_ROOT}/skills/seo/references/comprehensive-mode.md for the full aspect checklist and execution flow.
 Do not skip any aspect. Continue until ALL areas are optimized."
 ```
 
@@ -74,7 +74,7 @@ Score all web content and produce a report card WITHOUT editing any files. Usefu
 Task tool with subagent_type="core:seo"
 prompt: "Perform SEO/GEO/AIO audit of all web content in the project.
 Do NOT modify any files. Score each aspect 0-100 and produce a report card.
-Consult ${CLAUDE_SKILL_DIR}/references/audit-mode.md for the scoring rubric, weighted calculation, and report card template.
+Consult ${CLAUDE_PLUGIN_ROOT}/skills/seo/references/audit-mode.md for the scoring rubric, weighted calculation, and report card template.
 Include specific actionable recommendations for each finding."
 ```
 

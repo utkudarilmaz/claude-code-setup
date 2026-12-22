@@ -67,7 +67,7 @@ Task tool with subagent_type="core:docs"
 prompt: "Perform comprehensive documentation audit of all repository areas.
 Create a TodoWrite plan with one item per documentation aspect, then process sequentially.
 Comprehensive means every area is covered, not that every area gets long text. Write each one plain and short, and cut what is stale, repeated, or padded as you go.
-Consult ${CLAUDE_SKILL_DIR}/references/comprehensive-mode.md for the full aspect checklist and execution flow."
+Consult ${CLAUDE_PLUGIN_ROOT}/skills/docs/references/comprehensive-mode.md for the full aspect checklist and execution flow."
 ```
 
 For detailed aspect checklist and example plan, consult **`references/comprehensive-mode.md`**.
@@ -80,7 +80,7 @@ Perform documentation restructuring to transform monolithic files into a modular
 Task tool with subagent_type="core:docs"
 prompt: "Perform documentation restructuring analysis and execution.
 Analyze file sizes, identify files exceeding thresholds, propose modular split plan, and execute.
-Consult ${CLAUDE_SKILL_DIR}/references/simplifier-mode.md for analysis checklist and target structure."
+Consult ${CLAUDE_PLUGIN_ROOT}/skills/docs/references/simplifier-mode.md for analysis checklist and target structure."
 ```
 
 For detailed restructuring criteria and target structure, consult **`references/simplifier-mode.md`**.

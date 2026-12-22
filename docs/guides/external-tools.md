@@ -1,7 +1,7 @@
 # External Tools
 
-Some plugins and skills enabled in `settings.json` need programs that Claude
-Code does not install. The Makefile does not install them either. Set up the
+Some plugins and skills enabled in the Claude Code `settings.json` need programs
+that Claude Code does not install. The Makefile does not install them either. Set up the
 ones you use on each machine with the steps below.
 
 | Used by | Needs | Check |
@@ -102,11 +102,11 @@ OpenAI API format, and `CLAUDISH_MODEL=gemma4-26b`. These steps use
    ```
    Then make the file readable only by you with
    `chmod 600 ~/.claude/settings.json`. Never add the key to the repo's
-   `config/settings.json`, which is public.
+   `config/claude/settings.json`, which is public.
 6. Start a new Claude Code session and run `/claudish` to check the provider
    and the model.
 
-The URL and the key are not in the repo, so `make update-settings` keeps them.
+The URL and the key are not in the repo, so `make update-claude` keeps them.
 A machine without its own server can set `CLAUDISH_OPENAI_URL` to another host
 that runs the server. On that host, set `--host` to an address on a private
 network you trust, such as a VPN address, not `0.0.0.0`. The server speaks

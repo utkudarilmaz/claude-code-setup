@@ -58,7 +58,7 @@ Perform a full security audit of the entire codebase across all 13 security area
 Task tool with subagent_type="core:security-audit"
 prompt: "Perform comprehensive security audit of the entire codebase.
 Create a TodoWrite plan with one item per security area, then process sequentially.
-Consult ${CLAUDE_SKILL_DIR}/references/comprehensive-mode.md for the 13 security areas and OWASP cross-reference."
+Consult ${CLAUDE_PLUGIN_ROOT}/skills/security-audit/references/comprehensive-mode.md for the 13 security areas and OWASP cross-reference."
 ```
 
 For the full 13-area checklist, OWASP cross-reference table, and example plan, consult **`references/comprehensive-mode.md`**.

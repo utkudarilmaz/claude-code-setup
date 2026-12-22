@@ -1,0 +1,21 @@
+{
+  "modelRoles": {
+    "opus": "anthropic/claude-opus-5-6:medium",
+    "fable": "anthropic/claude-fable-5-2:medium"
+  },
+  "task.agentModelOverrides": {
+    "changelog-generator": "@opus",
+    "code-slop-cleaner": "@opus",
+    "create-pr": "@opus",
+    "docs": "@opus",
+    "pr-comment-cleaner": "@opus",
+    "release-notes": "@opus",
+    "review-analyzer": "@opus",
+    "security-audit": "@fable",
+    "seo": "@opus",
+    "simplifier": "@opus",
+    "task-brief": "@opus",
+    "tester": "@opus",
+    "text-slop-cleaner": "@opus"
+  }
+}
