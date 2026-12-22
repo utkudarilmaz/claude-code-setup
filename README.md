@@ -106,6 +106,7 @@ harness-setup/
 | [Agents Reference](docs/reference/agents.md) | Every agent and what it does |
 | [Skills Reference](docs/reference/skills.md) | Every skill and its modes |
 | [MCP Servers](docs/reference/mcp-servers.md) | Servers to add by hand and the environment each needs |
+| [Harness Comparison](docs/reference/harness-comparison.md) | How omp, Pi and Claude Code differ |
 | [Makefile Commands](docs/reference/makefile.md) | How each sync works |
 
 ## License
