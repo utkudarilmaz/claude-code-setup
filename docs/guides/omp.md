@@ -37,9 +37,10 @@ make update-omp OMP_DIR=$HOME/.omp/profiles/work/agent
 | `config.yml` | Its own values, with the entries from `config/omp/config.json` on top |
 
 `RULES.md` is replaced whole. Put your own rules in `AGENTS.md`, which the repo
-never touches. The conventions are in `RULES.md` because omp gives that file to
-subagents too, and does not give them `AGENTS.md`. In
-`config.yml`, only the entries that the repo names change. Your default model,
+never touches. The conventions are in `RULES.md` because omp gives subagents that
+file, but not `AGENTS.md`.
+
+In `config.yml`, only the entries that the repo names change. Your default model,
 models for other agents, and all other settings stay. An entry that the repo
 later drops stays too, so remove it by hand. There is no overrides file: if you
 change an entry that the repo sets, the next sync puts the repo value back.

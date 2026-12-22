@@ -1,8 +1,8 @@
 # MCP Servers
 
 The repo does not install or sync MCP servers. Add the ones you want on each
-machine by hand. The steps for each server are for Claude Code, and
-[omp](#omp) has the same servers for omp.
+machine by hand. The steps for each server are for Claude Code. The
+[omp](#omp) section covers the same servers.
 
 In Claude Code, use `claude mcp add`. It stores user-scoped servers in
 `.claude.json`:

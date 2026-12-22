@@ -3,7 +3,7 @@
 Agents, skills and hooks reach each machine through the `core` plugin, so the
 Makefile only syncs what a plugin cannot ship: settings and conventions.
 
-Every command names its harness. There is no command that changes both.
+Every command names its harness, and no command changes both.
 
 | Task | Claude Code | omp |
 |------|-------------|-----|

@@ -102,8 +102,8 @@ get the tool call as JSON on stdin and exit with code 2 to block it. Scripts
 must be executable and run on macOS and Linux.
 
 The omp hook sends the shared scripts the same JSON fields. It blocks the call on
-exit code 2. It also blocks when a script cannot run, exits with any other error
-code, or takes longer than 10 seconds. In Claude Code only exit code 2 blocks.
+exit code 2, and also when a script cannot run, exits with any other error code,
+or takes longer than 10 seconds. In Claude Code only exit code 2 blocks.
 
 ### Current Hooks
 

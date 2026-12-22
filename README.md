@@ -12,7 +12,7 @@ harness are synced with `make`, and each machine keeps its own keys and secrets.
 - **Agents** - the specialists the skills dispatch to. See
   [Agents Reference](docs/reference/agents.md).
 - **Hooks** - block edits to secret files and lock files, and block merges with
-  uncommitted changes. In Claude Code, also play a sound on notifications.
+  uncommitted changes. In Claude Code they also play a sound on notifications.
 - **Conventions** - one file of global rules, used by both harnesses.
 - **Settings** - plugins, status line and skill toggles for Claude Code, and
   agent models for omp.
