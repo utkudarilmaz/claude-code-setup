@@ -20,7 +20,7 @@ harness-setup/
 ├── config/
 │   ├── shared/conventions.md        # Global conventions for both harnesses
 │   ├── claude/settings.json         # Base settings merged into each Claude home
-│   └── omp/                         # Agent models and the notes added to AGENTS.md
+│   └── omp/                         # Agent models and the notes added to RULES.md
 ├── scripts/                         # shared/, claude/ and omp/ scripts used by the Makefile
 ├── tests/                           # shared/, claude/ and omp/ test suites
 ├── docs/                            # Guides and references
@@ -38,8 +38,8 @@ Files for both harnesses go in `shared/`, and files for one go in `claude/` or `
 |File|Purpose|Scope|
 |---|---|---|
 |`CLAUDE.md` (root)|Repository documentation for contributors|This repo only|
-|`config/shared/conventions.md`|Global conventions|All projects, once synced to `~/.claude/CLAUDE.md` or `~/.omp/agent/AGENTS.md`|
-|`config/omp/conventions.append.md`|How omp reads the plugin's `core:` names|Added to the end of the omp file|
+|`config/shared/conventions.md`|Global conventions|All projects, once synced to `~/.claude/CLAUDE.md` or `~/.omp/agent/RULES.md`|
+|`config/omp/conventions.append.md`|How omp reads the plugin's `core:` names and file paths|Added to the end of the omp file|
 
 ## Architecture
 
@@ -49,7 +49,7 @@ Files for both harnesses go in `shared/`, and files for one go in `claude/` or `
 
 **Paths**: point at plugin files with `${CLAUDE_PLUGIN_ROOT}/skills/<skill>/references/...`, in skills and agents alike. Claude Code always replaces it. omp does too, except when the model opens a skill by itself, which `config/omp/conventions.append.md` covers. Never use `${CLAUDE_SKILL_DIR}`, which omp does not replace.
 
-**Hooks**: the rules are scripts in `plugins/core/hooks/shared/`. Claude Code runs them through `hooks/claude/hooks.json`, and omp through `hooks/omp/core-hooks.ts`, so wire a new shared script in both. The scripts receive the tool call as JSON on stdin and must exit with code 2 to block it. They must be executable and cross-platform (macOS and Linux). Keep hooks out of `hooks/hooks.json`, `hooks/pre/` and `hooks/post/`, which a harness loads by default.
+**Hooks**: the rules are scripts in `plugins/core/hooks/shared/`. Claude Code runs them through `hooks/claude/hooks.json`, and omp through `hooks/omp/core-hooks.ts`, so wire a new shared script in both. The scripts receive the tool call as JSON on stdin and must exit with code 0 to allow it or 2 to block it. In omp, any other result blocks too. They must be executable and cross-platform (macOS and Linux). Keep hooks out of `hooks/hooks.json`, `hooks/pre/` and `hooks/post/`, which a harness loads by default.
 
 The full extension inventory and command list live in [README.md](README.md), [docs/reference/agents.md](docs/reference/agents.md), and [docs/reference/skills.md](docs/reference/skills.md). The architecture details live in [docs/architecture/extension-model.md](docs/architecture/extension-model.md).
 
@@ -71,7 +71,7 @@ To add a new agent, skill, or hook, follow [docs/guides/contributing.md](docs/gu
 
 ## Testing
 
-Run `make test` to execute every `tests/*/*.test.sh` suite. They cover the hook scripts, the settings merges, the Makefile targets, and the plugin layout (`claude plugin validate` runs when the CLI is installed). Add tests when changing any of them. CI runs the same suite on Linux and macOS.
+Run `make test` to execute every `tests/*/*.test.sh` suite. They cover the hook scripts, the settings merges, the Makefile targets, and the plugin layout (`claude plugin validate` runs when the CLI is installed). The omp hook tests need Node 22.18 or newer and are skipped without it. Add tests when changing any of them. CI runs the same suite on Linux and macOS.
 
 To try plugin changes in a session before they are on `main`, run `claude --plugin-dir ./plugins/core` or `omp -e ./plugins/core`.
 

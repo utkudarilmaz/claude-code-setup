@@ -33,13 +33,16 @@ make update-omp OMP_DIR=$HOME/.omp/profiles/work/agent
 
 | File in `~/.omp/agent` | Built from |
 |------------------------|------------|
-| `AGENTS.md` | `config/shared/conventions.md`, then `config/omp/conventions.append.md` |
+| `RULES.md` | `config/shared/conventions.md`, then `config/omp/conventions.append.md` |
 | `config.yml` | Its own values, with the entries from `config/omp/config.json` on top |
 
-`AGENTS.md` is replaced whole, so keep your own rules out of it. In
+`RULES.md` is replaced whole. Put your own rules in `AGENTS.md`, which the repo
+never touches. The conventions are in `RULES.md` because omp gives that file to
+subagents too, and does not give them `AGENTS.md`. In
 `config.yml`, only the entries that the repo names change. Your default model,
 models for other agents, and all other settings stay. An entry that the repo
-later drops stays too, so remove it by hand.
+later drops stays too, so remove it by hand. There is no overrides file: if you
+change an entry that the repo sets, the next sync puts the repo value back.
 
 Run `make diff-omp` first to see the changes, or `make backup-omp` to copy both
 files.
@@ -80,17 +83,17 @@ omp -e ./plugins/core
 ```
 
 Use `-e`, not `--plugin-dir`, which does not load the hook. Run
-`make update-omp` first, because the notes in `AGENTS.md` tell omp how to read the
-plugin's names and paths.
+`make update-omp` first, for the reason in
+[Differences From Claude Code](#differences-from-claude-code).
 
 ## Hooks
 
-omp loads `plugins/core/hooks/omp/core-hooks.ts`, which `package.json` in the
-plugin points at. It runs the same scripts in `plugins/core/hooks/shared/` as
-Claude Code:
+omp runs the same file and merge rules as Claude Code.
+[Extension Model](../architecture/extension-model.md#current-hooks) lists what
+each rule blocks and which tools it covers.
 
-- `sensitive-file-protection` blocks edits to secret files and lock files
-- `dirty-merge-protection` blocks merges with uncommitted changes
+The merge rule does not cover shell commands started from `eval` code. The file
+rule does not cover the optional `magic` edit mode.
 
 The Claude Code notification sound is not used. omp has its own notifications,
 set with `completion.notify`, `ask.notify` and `error.notify`.
@@ -104,6 +107,6 @@ set with `completion.notify`, `ask.notify` and `error.notify`.
 | Plugin updates | By itself | Two commands |
 | Hooks of other Claude Code plugins | Run | Do not run, because omp does not read `hooks.json` |
 
-The skills name agents the Claude Code way, as `core:<name>`. The notes in
-`config/omp/conventions.append.md` tell omp how to read those names and the plugin's file paths, so run
-`make update-omp` on every machine that uses the plugin.
+The plugin uses the Claude Code names and paths. The notes that
+`make update-omp` adds to `RULES.md` tell omp how to read them, so run it on every
+machine that uses the plugin.

@@ -11,8 +11,8 @@ harness are synced with `make`, and each machine keeps its own keys and secrets.
   each with several modes. See [Skills Reference](docs/reference/skills.md).
 - **Agents** - the specialists the skills dispatch to. See
   [Agents Reference](docs/reference/agents.md).
-- **Hooks** - block edits to secret files and block merges with uncommitted
-  changes. In Claude Code, also play a sound on notifications.
+- **Hooks** - block edits to secret files and lock files, and block merges with
+  uncommitted changes. In Claude Code, also play a sound on notifications.
 - **Conventions** - one file of global rules, used by both harnesses.
 - **Settings** - plugins, status line and skill toggles for Claude Code, and
   agent models for omp.
@@ -67,7 +67,7 @@ Restart omp to load everything.
 |-------------|-------------|-----|
 | An agent, skill or hook | Updates at the next session start, after the change is on `main` | `omp plugin marketplace update`, then `omp plugin upgrade core@harness-setup` |
 | A file in `config/` | `git pull` and `make update-claude` | `git pull` and `make update-omp` |
-| A setting for one machine only | Put it in that home's `settings.overrides.json` | Put it in that home's `config.yml` |
+| A setting for one machine only | Put it in that home's `settings.overrides.json` | Put it in that home's `config.yml`. The next sync overwrites an entry the repo also sets |
 
 ## Repository Structure
 
@@ -83,7 +83,7 @@ harness-setup/
 ├── config/
 │   ├── shared/conventions.md        # Global conventions for both harnesses
 │   ├── claude/settings.json         # Base settings merged into each Claude home
-│   └── omp/                         # Agent models and the notes added to AGENTS.md
+│   └── omp/                         # Agent models and the notes added to RULES.md
 ├── scripts/                         # shared/, claude/ and omp/ scripts used by the Makefile
 ├── tests/                           # shared/, claude/ and omp/ test suites
 ├── docs/                            # Guides and references

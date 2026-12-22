@@ -1,8 +1,11 @@
 # Skills Reference
 
-Skills are slash commands that dispatch work to `core:<agent>` agents. Each skill supports several invocation modes.
+Skills are slash commands that dispatch work to [agents](agents.md). They ship in the `core` plugin, and each one supports several invocation modes.
 
-Every skill ships in the `core` plugin and works as `/core:<name>`. The bare `/<name>` works too, unless another command has the same name. Then use `/core:<name>`, for example `/core:docs`.
+- **Claude Code:** type `/<name>`, for example `/docs all`. If another command has the same name, type `/core:<name>`, which always works.
+- **omp:** type `/skill:<name>`, for example `/skill:docs all`.
+
+The commands below use the Claude Code form.
 
 ## /docs
 

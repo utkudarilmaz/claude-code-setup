@@ -101,16 +101,17 @@ Quote the command, because the plugin path can hold spaces. PreToolUse hooks
 get the tool call as JSON on stdin and exit with code 2 to block it. Scripts
 must be executable and run on macOS and Linux.
 
-The omp hook passes the same JSON to the shared scripts and blocks the call when
-one exits with code 2.
+The omp hook sends the shared scripts the same JSON fields. It blocks the call on
+exit code 2. It also blocks when a script cannot run, exits with any other error
+code, or takes longer than 10 seconds. In Claude Code only exit code 2 blocks.
 
 ### Current Hooks
 
-| Hook | Claude Code event and matcher | Purpose | Platform Support |
-|------|-------------------|---------|------------------|
-| `sensitive-file-protection` | PreToolUse, `Edit\|Write` | Blocks writes to protected files (.env, credentials, secrets, lock files; .env.example is allowed) via exit code 2 | All |
-| `dirty-merge-protection` | PreToolUse, `Bash` | Blocks `git merge` and `gh pr merge` while the repo has uncommitted changes (merge `--abort`, `--continue`, and `--quit` are allowed) via exit code 2 | All |
-| `notification` | Notification, any | Plays a sound when Claude Code sends a notification. omp has its own | macOS (afplay), Linux (paplay/aplay) |
+| Hook | Claude Code event and matcher | omp tools | Purpose |
+|------|-------------------------------|-----------|---------|
+| `sensitive-file-protection` | PreToolUse, `Edit\|Write` | `edit`, `write`, `ast_edit`, `apply_patch` | Blocks writes to protected files (.env, credentials, secrets, lock files; .env.example is allowed) |
+| `dirty-merge-protection` | PreToolUse, `Bash` | `bash` | Blocks `git merge` and `gh pr merge` while the repo has uncommitted changes (merge `--abort`, `--continue`, and `--quit` are allowed) |
+| `notification` | Notification, any | None, omp has its own notifications | Plays a sound when Claude Code sends a notification |
 
 The notification hook tries each player in turn and stays silent when none
 works:
@@ -130,7 +131,7 @@ each hook.
 plugins/core/
 ├── .claude-plugin/plugin.json  # Plugin manifest, no version
 ├── package.json                # Points omp at its hook, no version
-├── agents/<name>.md            # 13 agents, loaded as core:<name>
+├── agents/<name>.md            # 13 agents
 ├── skills/<name>/              # 13 skills
 │   ├── SKILL.md
 │   └── references/             # Mode checklists and patterns (not in changelog or release-tag)

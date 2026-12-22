@@ -12,7 +12,7 @@ How to install, configure and update this setup in Claude Code. For omp, see
   - macOS: Built-in `afplay` command
   - Linux: PulseAudio (`paplay`) or ALSA (`aplay`)
 
-The Makefile only syncs `settings.json` and `CLAUDE.md`. Set up Node.js, the
+`make update-claude` syncs only `settings.json` and `CLAUDE.md`. Set up Node.js, the
 language servers, the claudish model server, and third-party skills by hand
 from [External Tools](external-tools.md). Add MCP servers by hand from
 [MCP Servers](../reference/mcp-servers.md).
@@ -149,14 +149,13 @@ External plugin marketplaces are configured via `extraKnownMarketplaces` in sett
 | Marketplace | Repository | Description |
 |-------------|------------|-------------|
 | `harness-setup` | `utkudarilmaz/harness-setup` | This repo, with the `core` plugin. Auto update is on |
+| `claude-plugins-official` | `anthropics/claude-plugins-official` | Anthropic's plugins. Also built into Claude Code |
 | `claude-hud` | `jarrodwatts/claude-hud` | Status line HUD plugin |
 | `claude-design-skillstack` | `freshtechbro/claudedesignskills` | Design and animation plugins |
 | `ui-ux-pro-max-skill` | `nextlevelbuilder/ui-ux-pro-max-skill` | UI/UX design skills |
 | `marketingskills` | `coreyhaines31/marketingskills` | Marketing skill plugins |
 | `claude-pray` | `utkudarilmaz/claude-pray` | Prayer times and status line utilities |
 | `gvzdv-plugins` | `gvzdv/claudish-to-english` | Plain English rewrite plugin |
-
-The official `claude-plugins-official` marketplace from Anthropic is built-in and doesn't require configuration.
 
 ## Plugin Management
 
@@ -227,12 +226,9 @@ Tests: `tests/shared/dirty-merge-protection.test.sh`
 
 Script: `plugins/core/hooks/claude/notification.sh`
 
-Plays a sound whenever Claude Code sends a notification (idle prompts, permission prompts, and other notification events). Cross-platform support for macOS and Linux.
+Plays a sound whenever Claude Code sends a notification (idle prompts, permission prompts, and other notification events). [Extension Model](../architecture/extension-model.md#current-hooks) lists the player for each platform.
 
-**Platform support:**
-- macOS: Uses `afplay` with system sound
-- Linux (PulseAudio): Uses `paplay`
-- Linux (ALSA): Falls back to `aplay`
+Tests: `tests/claude/notification.test.sh`
 
 ### StatusLine Configuration
 
@@ -246,15 +242,9 @@ This finds `node` wherever it is installed: `/opt/homebrew/bin/node` with Homebr
 
 The command also prints `user@hostname` in dim text at the start of the first line, before the claude-hud output. It reads `id -un` and `hostname -s` on every refresh, so each machine shows its own values and no claude-hud setting is needed.
 
-## MCP Servers
-
-MCP servers are not part of `settings.json` and the repo does not sync them.
-Add them by hand with `claude mcp add`. The steps are in
-[MCP Servers](../reference/mcp-servers.md).
-
 ## Global Conventions
 
-`config/shared/conventions.md` holds the conventions applied to all projects. `make update-claude` copies it into each home as `CLAUDE.md`. Read that
+`config/shared/conventions.md` holds the conventions applied to all projects. Read that
 file for the current list.
 
 ## Troubleshooting
@@ -265,9 +255,7 @@ file for the current list.
 make status-claude
 ```
 
-- **Green (●)** - In sync with the repo
-- **Yellow (●)** - Differs from the repo
-- **Red (●)** - Missing from the home
+The colors are explained in [Status Legend](../reference/makefile.md#status-legend).
 
 ### Skills Missing
 

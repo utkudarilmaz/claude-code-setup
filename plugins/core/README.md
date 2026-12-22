@@ -31,10 +31,11 @@ covers the settings that go with it.
   name.
 - **Agents:** the eleven skills other than `/changelog` and `/release-tag` each
   dispatch an agent of the same name. `/changelog` uses `changelog-generator`
-  and `release-notes`. All are named `core:<agent>`.
-- **Hooks:** block edits to secret files such as `.env`, block `git merge` and
-  `gh pr merge` while the tree has uncommitted changes, and, in Claude
-  Code, play a sound on notifications.
+  and `release-notes`. They are named `core:<agent>` in Claude Code and
+  `<agent>` in omp.
+- **Hooks:** block edits to lock files and secret files such as `.env`, block
+  `git merge` and `gh pr merge` while the tree has uncommitted changes, and, in
+  Claude Code, play a sound on notifications.
 
 The hooks need Bash. The notification sound uses `afplay` on macOS and
 `paplay` or `aplay` on Linux, and stays silent when none is found.

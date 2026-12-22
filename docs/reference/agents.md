@@ -1,6 +1,9 @@
 # Agents Reference
 
-Agents hold the domain expertise and workflows. They ship in the `core` plugin and load as `core:<name>`, so a skill dispatches one with the Task tool and `subagent_type="core:<name>"`, for example `subagent_type="core:docs"`. The headings below use the bare file name.
+Agents hold the domain expertise and workflows. They ship in the `core` plugin, and skills dispatch them with the Task tool. The headings below use the bare file name.
+
+- **Claude Code:** the agent is `core:<name>`, for example `subagent_type="core:docs"`. Its model comes from the agent file.
+- **omp:** the agent is `<name>`, for example `docs`. Its model comes from `config/omp/config.json`, see [Agent Models](../guides/omp.md#agent-models).
 
 ## docs
 

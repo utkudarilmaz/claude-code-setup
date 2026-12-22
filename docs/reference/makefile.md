@@ -93,16 +93,20 @@ make update-claude PRUNE="modelSettings enabledPlugins"
 Move anything you want to keep into the overrides file first. `PRUNE` refuses
 `env`, because that is where local secrets live.
 
+`make status-claude` calls `settings.json` synced when an update would change
+nothing, so local keys and overrides do not count as a difference.
+`make diff-claude` prints the same diff as `make update-claude DRY_RUN=1`.
+
 ## omp
 
-`make update-omp` merges `config/omp/config.json` into the home's `config.yml`
-with `scripts/omp/apply-config.sh`, and writes `AGENTS.md` from
-`config/shared/conventions.md` and `config/omp/conventions.append.md`.
+`make update-omp` writes `config.yml` and `RULES.md`. The
+[omp guide](../guides/omp.md#what-make-update-omp-writes) says what goes into each
+file and what is kept. `omp` and `jq` are required.
 
-Each top-level key in `config.json` is an omp setting that holds a map. The
-script reads the current map with `omp config get`, puts the repo entries on
-top, and saves it with `omp config set`. Entries that only the home has are
-kept. `omp` and `jq` are required.
+`scripts/omp/apply-config.sh` does the `config.yml` merge. Each top-level key in
+`config/omp/config.json` is an omp setting that holds a map. The script reads the
+current map with `omp config get`, puts the repo entries on top, and saves it
+with `omp config set`.
 
 `make backup-omp` copies only the two files that `make update-omp` writes.
 

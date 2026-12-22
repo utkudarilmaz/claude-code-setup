@@ -16,8 +16,8 @@
    [Agent persona, responsibilities, workflow]
    ```
 
-2. The agent loads as `core:<name>`. Dispatch it from a skill with `subagent_type="core:<name>"`
-3. Add its omp model to `config/omp/config.json`
+2. Dispatch it from a skill with `subagent_type="core:<name>"`, which works in both harnesses
+3. Add its omp model to `config/omp/config.json`. `make test` fails without it
 
 ### New Skill
 
@@ -31,8 +31,7 @@
    [Invocation modes, dispatch logic, examples]
    ```
 
-2. The skill works as `/core:<name>`, and as `/<name>` unless another command
-   has the same name
+2. Run it as shown in [Skills Reference](../reference/skills.md)
 3. In a prompt passed to an agent, point at reference files with
    `${CLAUDE_PLUGIN_ROOT}/skills/<skill>/references/<file>.md`. Do not use
    `${CLAUDE_SKILL_DIR}`, which omp does not replace
