@@ -366,11 +366,11 @@ echo '{"effortLevel":"medium"}' > "$BASE"
 apply
 check "a home path with spaces works" test "$(value .effortLevel)" = '"medium"'
 bash "$APPLY" "$REPO_ROOT/config/claude/settings.json" "$HOME_DIR" >/dev/null 2>&1
-STATUS_OUTPUT=$(make -C "$REPO_ROOT" --no-print-directory status-claude CLAUDE_DIR="$HOME_DIR" 2>&1)
-check "make status-claude works with a CLAUDE_DIR with spaces" \
+STATUS_OUTPUT=$(make -C "$REPO_ROOT" --no-print-directory status-claude TARGET_DIR="$HOME_DIR" 2>&1)
+check "make status-claude works with a TARGET_DIR with spaces" \
   bash -c 'printf "%s" "$0" | grep -q "settings.json.*(synced)"' "$STATUS_OUTPUT"
-DIFF_OUTPUT=$(make -C "$REPO_ROOT" --no-print-directory diff-claude CLAUDE_DIR="$HOME_DIR" 2>&1)
-check "make diff-claude works with a CLAUDE_DIR with spaces" \
+DIFF_OUTPUT=$(make -C "$REPO_ROOT" --no-print-directory diff-claude TARGET_DIR="$HOME_DIR" 2>&1)
+check "make diff-claude works with a TARGET_DIR with spaces" \
   bash -c 'printf "%s" "$0" | grep -q "Unchanged: settings.json"' "$DIFF_OUTPUT"
 
 # --- jq is required ---

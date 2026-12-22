@@ -23,10 +23,10 @@ make update-omp
 Restart omp to load the plugin and the settings. Add MCP servers by hand from
 [MCP Servers](../reference/mcp-servers.md#omp).
 
-For another agent directory, such as a named profile, pass `OMP_DIR`:
+For another agent directory, such as a named profile, pass `TARGET_DIR`:
 
 ```bash
-make update-omp OMP_DIR=$HOME/.omp/profiles/work/agent
+make update-omp TARGET_DIR=$HOME/.omp/profiles/work/agent
 ```
 
 ## What `make update-omp` Writes

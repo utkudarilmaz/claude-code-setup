@@ -152,7 +152,7 @@ off, so turning it on in `/plugin` gets undone by the next
    }
    ```
    See [Per-Machine Overrides](makefile.md#per-machine-overrides).
-2. Run `make update-claude`, or `make update-claude CLAUDE_DIR=<home>` for a
+2. Run `make update-claude`, or `make update-claude TARGET_DIR=<home>` for a
    custom home.
 3. Sign in from `/mcp` as in steps 3 and 4 above.
 

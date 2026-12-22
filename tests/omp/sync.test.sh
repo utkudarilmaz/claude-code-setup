@@ -37,7 +37,7 @@ STUB
 chmod +x "$TMP/stubs/omp"
 
 run_make() {
-  PATH="$TMP/stubs:$PATH" make -C "$REPO_ROOT" --no-print-directory OMP_BACKUP_DIR="$TMP/backups" "$@" 2>&1
+  PATH="$TMP/stubs:$PATH" make -C "$REPO_ROOT" --no-print-directory BACKUP_DIR="$TMP/backups" "$@" 2>&1
 }
 
 value() {
@@ -54,15 +54,15 @@ check "the repo does not set the default model" test "$(jq '.modelRoles | has("d
 
 # --- a missing home, in a path with a space ---
 HOME_DIR="$TMP/new home/agent"
-OUTPUT=$(run_make status-omp OMP_DIR="$HOME_DIR")
+OUTPUT=$(run_make status-omp TARGET_DIR="$HOME_DIR")
 check "status-omp on a missing home exits 0" test $? -eq 0
 check "status-omp calls both files missing" test "$(echo "$OUTPUT" | grep -c '(missing)')" = "2"
-run_make diff-omp OMP_DIR="$HOME_DIR" >/dev/null
-run_make update-omp OMP_DIR="$HOME_DIR" DRY_RUN=1 >/dev/null
-run_make backup-omp OMP_DIR="$HOME_DIR" >/dev/null
+run_make diff-omp TARGET_DIR="$HOME_DIR" >/dev/null
+run_make update-omp TARGET_DIR="$HOME_DIR" DRY_RUN=1 >/dev/null
+run_make backup-omp TARGET_DIR="$HOME_DIR" >/dev/null
 check "status, diff, backup and DRY_RUN=1 do not create a missing home" test ! -e "$TMP/new home"
 
-run_make update-omp OMP_DIR="$HOME_DIR" >/dev/null
+run_make update-omp TARGET_DIR="$HOME_DIR" >/dev/null
 check "update-omp sets the model roles" test "$(value .modelRoles.opus)" = "$(jq -r .modelRoles.opus "$CONFIG")"
 check "update-omp writes the conventions and the omp notes" \
   bash -c 'cat "$0/shared/conventions.md" "$0/omp/conventions.append.md" | cmp -s - "$1/RULES.md"' "$REPO_ROOT/config" "$HOME_DIR"
@@ -74,28 +74,31 @@ echo '{"symbolPreset":"nerd","modelRoles":{"default":"x/y","opus":"old/model"},"
 echo "local edit" > "$HOME_DIR/RULES.md"
 cp -R "$HOME_DIR" "$TMP/before"
 
-OUTPUT=$(run_make update-omp OMP_DIR="$HOME_DIR" DRY_RUN=1)
+OUTPUT=$(run_make update-omp TARGET_DIR="$HOME_DIR" DRY_RUN=1)
 check "DRY_RUN=1 names both settings" test "$(echo "$OUTPUT" | grep -c '^Would update: config.yml')" = "2"
 check "DRY_RUN=1 leaves config.yml alone" cmp -s "$TMP/before/config.yml" "$HOME_DIR/config.yml"
 check "DRY_RUN=1 leaves RULES.md alone" cmp -s "$TMP/before/RULES.md" "$HOME_DIR/RULES.md"
 check "status-omp calls both files different" \
-  test "$(run_make status-omp OMP_DIR="$HOME_DIR" | grep -c '(differs)')" = "2"
+  test "$(run_make status-omp TARGET_DIR="$HOME_DIR" | grep -c '(differs)')" = "2"
 
-run_make backup-omp OMP_DIR="$HOME_DIR" >/dev/null
+run_make backup-omp TARGET_DIR="$HOME_DIR" >/dev/null
 check "backup-omp copies the two synced files" \
   test "$(cd "$TMP"/backups/omp_* && echo *)" = "RULES.md config.yml"
 
-OMP_PROFILE=work run_make update-omp OMP_DIR="$HOME_DIR" >/dev/null
-check "update-omp writes to OMP_DIR while a profile is active" \
+OMP_PROFILE=work run_make update-omp TARGET_DIR="$HOME_DIR" >/dev/null
+check "update-omp writes to TARGET_DIR while a profile is active" \
   test "$(value .modelRoles.opus)" = "$(jq -r .modelRoles.opus "$CONFIG")"
 check "update-omp keeps the default model" test "$(value .modelRoles.default)" = "x/y"
 check "update-omp keeps a model for a local agent" test "$(value .task.agentModelOverrides.mine)" = "@smol"
 check "update-omp keeps other settings" test "$(value .symbolPreset)" = "nerd"
 check "update-omp applies the repo model over local drift" test "$(value .task.agentModelOverrides.docs)" = "@opus"
 check "status-omp calls both files synced afterwards" \
-  test "$(run_make status-omp OMP_DIR="$HOME_DIR" | grep -c '(synced)')" = "2"
+  test "$(run_make status-omp TARGET_DIR="$HOME_DIR" | grep -c '(synced)')" = "2"
 check "a second update-omp changes nothing" \
-  test "$(run_make update-omp OMP_DIR="$HOME_DIR" | grep -c '^Unchanged')" = "2"
+  test "$(run_make update-omp TARGET_DIR="$HOME_DIR" | grep -c '^Unchanged')" = "2"
+
+HOME="$TMP/user" run_make update-omp >/dev/null
+check "update-omp with the default home writes ~/.omp/agent" test -f "$TMP/user/.omp/agent/RULES.md"
 
 # --- a broken repo config is an error, not "nothing to change" ---
 echo '{' > "$TMP/broken.json"

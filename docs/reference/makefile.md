@@ -112,7 +112,7 @@ with `omp config set`.
 
 ## What the Makefile Does Not Do
 
-The Makefile writes only inside `CLAUDE_DIR` or `OMP_DIR`, plus the backup
+The Makefile writes only inside `TARGET_DIR`, plus the backup
 folders. It does not install programs, plugins, third-party skills, or MCP
 servers, and it never touches `.claude.json` or omp's `mcp.json`. Set those up
 by hand:
@@ -127,18 +127,16 @@ by hand:
 
 | Option | Description |
 |--------|-------------|
-| `CLAUDE_DIR=<path>` | Use a Claude Code home other than `~/.claude` |
-| `OMP_DIR=<path>` | Use an omp agent directory other than `~/.omp/agent` |
+| `TARGET_DIR=<path>` | Use another home for the harness in the command (default `~/.claude` or `~/.omp/agent`) |
 | `DRY_RUN=1` | Preview changes without writing |
 | `PRUNE="<keys>"` | With `update-claude`, clear stale leaves under these top-level keys once |
-| `CLAUDE_BACKUP_DIR=<path>` | Where `backup-claude` puts backups (default `~/.claude-backups`) |
-| `OMP_BACKUP_DIR=<path>` | Where `backup-omp` puts backups (default `~/.omp-backups`) |
+| `BACKUP_DIR=<path>` | Where backups go (default `~/.claude-backups` or `~/.omp-backups`) |
 
 To keep more than one Claude home, such as a work and a personal profile, sync
-each one with its own `CLAUDE_DIR`:
+each one with its own `TARGET_DIR`:
 
 ```bash
-make update-claude CLAUDE_DIR=$HOME/.claude-personal
+make update-claude TARGET_DIR=$HOME/.claude-personal
 ```
 
 ## Status Legend

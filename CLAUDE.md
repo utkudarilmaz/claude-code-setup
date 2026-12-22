@@ -84,6 +84,6 @@ Every command names its harness, and no command changes both:
 - `make diff-claude` / `make diff-omp` - Show what a sync would change
 - `make backup-claude` / `make backup-omp` - Timestamped backup
 
-`CLAUDE_DIR` and `OMP_DIR` pick another home. Local keys survive a sync. The Makefile installs no programs or plugins and never touches `.claude.json` or omp's `mcp.json`. Set up external tools and MCP servers by hand from [docs/guides/external-tools.md](docs/guides/external-tools.md) and [docs/reference/mcp-servers.md](docs/reference/mcp-servers.md).
+`TARGET_DIR` picks another home for the harness in the command. Local keys survive a sync. The Makefile installs no programs or plugins and never touches `.claude.json` or omp's `mcp.json`. Set up external tools and MCP servers by hand from [docs/guides/external-tools.md](docs/guides/external-tools.md) and [docs/reference/mcp-servers.md](docs/reference/mcp-servers.md).
 
 See [docs/reference/makefile.md](docs/reference/makefile.md) for the complete command reference.

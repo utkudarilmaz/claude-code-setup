@@ -45,11 +45,11 @@ To install by hand instead, or on a machine without the shared settings:
 /plugin install core@harness-setup
 ```
 
-For a second Claude home, pass it as `CLAUDE_DIR`, and set `CLAUDE_CONFIG_DIR`
+For a second Claude home, pass it as `TARGET_DIR`, and set `CLAUDE_CONFIG_DIR`
 when you run Claude Code or the `claude plugin` commands for that home:
 
 ```bash
-make update-claude CLAUDE_DIR=$HOME/.claude-personal
+make update-claude TARGET_DIR=$HOME/.claude-personal
 CLAUDE_CONFIG_DIR=$HOME/.claude-personal claude
 ```
 
