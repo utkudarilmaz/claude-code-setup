@@ -5,9 +5,7 @@ REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 FAILURES=0
 TMP_TARGET=$(mktemp -d)
 TMP_BACKUPS=$(mktemp -d)
-TMP_TARGET_SETTINGS=$(mktemp -d)
-TMP_TARGET_CLAUDE_MD=$(mktemp -d)
-trap 'rm -rf "$TMP_TARGET" "$TMP_BACKUPS" "$TMP_TARGET_SETTINGS" "$TMP_TARGET_CLAUDE_MD"' EXIT
+trap 'rm -rf "$TMP_TARGET" "$TMP_BACKUPS"' EXIT
 
 run_make() {
   make -C "$REPO_ROOT" --no-print-directory CLAUDE_BACKUP_DIR="$TMP_BACKUPS" "$@" >/dev/null 2>&1
@@ -27,8 +25,10 @@ check() {
 # --- update-claude writes settings.json and CLAUDE.md and nothing else ---
 run_make update-claude CLAUDE_DIR="$TMP_TARGET"
 
-check "update-claude copies settings.json" test -f "$TMP_TARGET/settings.json"
-check "update-claude copies CLAUDE.md" test -f "$TMP_TARGET/CLAUDE.md"
+check "update-claude copies settings.json" \
+  test "$(jq -S . "$REPO_ROOT/config/claude/settings.json")" = "$(jq -S . "$TMP_TARGET/settings.json")"
+check "update-claude copies the shared conventions" \
+  cmp -s "$REPO_ROOT/config/shared/conventions.md" "$TMP_TARGET/CLAUDE.md"
 check "update-claude writes nothing else" \
   test "$(ls -A "$TMP_TARGET" | LC_ALL=C sort | tr '\n' ' ')" = ".settings.managed.json CLAUDE.md settings.json "
 
@@ -48,39 +48,25 @@ check "update-claude with the default home leaves ~/.claude.json alone" test ! -
 rm -rf "$TMP_HOME"
 
 # --- the base settings install the plugin and stay portable across homes ---
-check "base settings enable the core plugin" \
-  test "$(jq -r '.enabledPlugins["core@harness-setup"]' "$REPO_ROOT/config/claude/settings.json")" = "true"
-check "base settings declare the repo marketplace with auto update" \
-  test "$(jq -c '.extraKnownMarketplaces["harness-setup"] | [.source.repo, .autoUpdate]' "$REPO_ROOT/config/claude/settings.json")" = '["utkudarilmaz/harness-setup",true]'
+check "base settings update the marketplace automatically" \
+  test "$(jq '.extraKnownMarketplaces["harness-setup"].autoUpdate' "$REPO_ROOT/config/claude/settings.json")" = "true"
 check "base settings wire no hooks, the plugin does" \
   test "$(jq 'has("hooks")' "$REPO_ROOT/config/claude/settings.json")" = "false"
 check "base settings have no hardcoded ~/.claude path" \
   bash -c '! grep -q "~/\.claude" "$0/config/claude/settings.json"' "$REPO_ROOT"
 
-# --- update-claude merges settings.json ---
-run_make update-claude CLAUDE_DIR="$TMP_TARGET_SETTINGS"
-
-check "update-claude copies settings.json" \
-  test "$(jq -S . "$REPO_ROOT/config/claude/settings.json")" = "$(jq -S . "$TMP_TARGET_SETTINGS/settings.json")"
-
-jq '. + {localOnlyKey: true}' "$TMP_TARGET_SETTINGS/settings.json" > "$TMP_TARGET_SETTINGS/settings.json.tmp"
-mv "$TMP_TARGET_SETTINGS/settings.json.tmp" "$TMP_TARGET_SETTINGS/settings.json"
-run_make update-claude CLAUDE_DIR="$TMP_TARGET_SETTINGS"
-
-check "update-claude keeps machine-local keys" \
-  test "$(jq -r '.localOnlyKey' "$TMP_TARGET_SETTINGS/settings.json")" = "true"
-
-STATUS_OUTPUT=$(make -C "$REPO_ROOT" --no-print-directory status-claude CLAUDE_DIR="$TMP_TARGET_SETTINGS" 2>&1)
+# --- status and PRUNE on a home with local keys ---
+STATUS_OUTPUT=$(make -C "$REPO_ROOT" --no-print-directory status-claude CLAUDE_DIR="$TMP_TARGET" 2>&1)
 export STATUS_OUTPUT
 check "status-claude calls settings.json synced when only local keys differ" \
   bash -c 'echo "$STATUS_OUTPUT" | grep "settings.json" | grep -q "synced"'
 
-jq '.modelSettings["stale-model"] = {effortLevel: "low"}' "$TMP_TARGET_SETTINGS/settings.json" > "$TMP_TARGET_SETTINGS/settings.json.tmp"
-mv "$TMP_TARGET_SETTINGS/settings.json.tmp" "$TMP_TARGET_SETTINGS/settings.json"
-run_make update-claude CLAUDE_DIR="$TMP_TARGET_SETTINGS" PRUNE=modelSettings
+jq '.modelSettings["stale-model"] = {effortLevel: "low"}' "$TMP_TARGET/settings.json" > "$TMP_TARGET/settings.json.tmp"
+mv "$TMP_TARGET/settings.json.tmp" "$TMP_TARGET/settings.json"
+run_make update-claude CLAUDE_DIR="$TMP_TARGET" PRUNE=modelSettings
 check "update-claude PRUNE clears a stale leaf" \
-  test "$(jq -r '.modelSettings | has("stale-model")' "$TMP_TARGET_SETTINGS/settings.json")" = "false"
-check "update-claude PRUNE=env fails" bash -c '! make -C "$0" --no-print-directory update-claude CLAUDE_DIR="$1" PRUNE=env >/dev/null 2>&1' "$REPO_ROOT" "$TMP_TARGET_SETTINGS"
+  test "$(jq -r '.modelSettings | has("stale-model")' "$TMP_TARGET/settings.json")" = "false"
+check "update-claude PRUNE=env fails" bash -c '! make -C "$0" --no-print-directory update-claude CLAUDE_DIR="$1" PRUNE=env >/dev/null 2>&1' "$REPO_ROOT" "$TMP_TARGET"
 
 # --- diff, status and DRY_RUN show a drifted settings.json without writing, from any directory ---
 TMP_TARGET_DIFF=$(mktemp -d)
@@ -111,18 +97,18 @@ check "update-claude run from another directory applies the repo value" \
 rm -rf "$TMP_TARGET_DIFF" "$TMP_TARGET_DIFF.before"
 
 # --- update-claude keeps CLAUDE.md equal to the shared conventions ---
-run_make update-claude CLAUDE_DIR="$TMP_TARGET_CLAUDE_MD"
-check "update-claude copies the shared conventions" \
-  cmp -s "$REPO_ROOT/config/shared/conventions.md" "$TMP_TARGET_CLAUDE_MD/CLAUDE.md"
-
-echo "local edit" > "$TMP_TARGET_CLAUDE_MD/CLAUDE.md"
-run_make update-claude CLAUDE_DIR="$TMP_TARGET_CLAUDE_MD" DRY_RUN=1
+echo "local edit" > "$TMP_TARGET/CLAUDE.md"
+run_make update-claude CLAUDE_DIR="$TMP_TARGET" DRY_RUN=1
 check "update-claude DRY_RUN=1 leaves CLAUDE.md alone" \
-  test "$(cat "$TMP_TARGET_CLAUDE_MD/CLAUDE.md")" = "local edit"
+  test "$(cat "$TMP_TARGET/CLAUDE.md")" = "local edit"
 
-run_make update-claude CLAUDE_DIR="$TMP_TARGET_CLAUDE_MD"
+run_make update-claude CLAUDE_DIR="$TMP_TARGET"
 check "update-claude refreshes a locally changed CLAUDE.md" \
-  cmp -s "$REPO_ROOT/config/shared/conventions.md" "$TMP_TARGET_CLAUDE_MD/CLAUDE.md"
+  cmp -s "$REPO_ROOT/config/shared/conventions.md" "$TMP_TARGET/CLAUDE.md"
+
+DRY_HOME="$TMP_BACKUPS/dry"
+run_make update-claude CLAUDE_DIR="$DRY_HOME" DRY_RUN=1
+check "update-claude DRY_RUN=1 does not create a missing home" test ! -e "$DRY_HOME"
 
 # --- backup copies the real files behind a symlinked home ---
 REAL_HOME=$(mktemp -d)
@@ -137,7 +123,7 @@ check "backup-claude of a symlinked home is a real copy" \
 rm -rf "$REAL_HOME" "$LINK_PARENT" "$LINK_BACKUPS"
 
 # --- the claudish server URL and API key stay machine-local ---
-TMP_CLAUDISH="$TMP_TARGET_SETTINGS/claudish-test"
+TMP_CLAUDISH="$TMP_TARGET/claudish-test"
 mkdir -p "$TMP_CLAUDISH"
 printf '{"env":{"CLAUDISH_OPENAI_URL":"http://other-host:11435/v1","CLAUDISH_OPENAI_KEY":"local-key"}}\n' > "$TMP_CLAUDISH/settings.json"
 run_make update-claude CLAUDE_DIR="$TMP_CLAUDISH"

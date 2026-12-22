@@ -28,7 +28,8 @@ APPLY_OMP_CONFIG := bash scripts/omp/apply-config.sh
 SYNC_CONVENTIONS := bash scripts/shared/sync-conventions.sh
 
 CLAUDE_CONVENTIONS := "$(CLAUDE_DIR)/CLAUDE.md" "$(SHARED_CONFIG)/conventions.md"
-OMP_CONVENTIONS := "$(OMP_DIR)/AGENTS.md" "$(SHARED_CONFIG)/conventions.md" "$(OMP_CONFIG)/conventions.append.md"
+# omp gives RULES.md to subagents, but not AGENTS.md.
+OMP_CONVENTIONS := "$(OMP_DIR)/RULES.md" "$(SHARED_CONFIG)/conventions.md" "$(OMP_CONFIG)/conventions.append.md"
 
 .DEFAULT_GOAL := help
 
@@ -53,10 +54,10 @@ help:
 	@echo "  $(GREEN)backup-claude$(NC)    Copy the home to $(CLAUDE_BACKUP_DIR)"
 	@echo ""
 	@echo "$(BOLD)omp$(NC) ($(OMP_DIR)):"
-	@echo "  $(GREEN)update-omp$(NC)       Merge the agent models into config.yml and write AGENTS.md"
+	@echo "  $(GREEN)update-omp$(NC)       Merge the agent models into config.yml and write RULES.md"
 	@echo "  $(GREEN)status-omp$(NC)       Show whether the home matches the repo"
 	@echo "  $(GREEN)diff-omp$(NC)         Show what update-omp would change"
-	@echo "  $(GREEN)backup-omp$(NC)       Copy config.yml and AGENTS.md to $(OMP_BACKUP_DIR)"
+	@echo "  $(GREEN)backup-omp$(NC)       Copy config.yml and RULES.md to $(OMP_BACKUP_DIR)"
 	@echo ""
 	@echo "$(BOLD)Repository$(NC):"
 	@echo "  $(BLUE)test$(NC)             Run the test suites in tests/"
@@ -99,7 +100,7 @@ endef
 .PHONY: update-claude
 update-claude:
 	@echo "$(BOLD)Updating Claude Code in $(CLAUDE_DIR)...$(NC) $(DRY_RUN_MSG)"
-	@mkdir -p "$(CLAUDE_DIR)"
+	@[ "$(DRY_RUN)" = "1" ] || mkdir -p "$(CLAUDE_DIR)"
 	@DRY_RUN="$(DRY_RUN)" PRUNE="$(PRUNE)" $(APPLY_CLAUDE_SETTINGS) "$(CLAUDE_CONFIG)/settings.json" "$(CLAUDE_DIR)"
 	@DRY_RUN="$(DRY_RUN)" $(SYNC_CONVENTIONS) $(CLAUDE_CONVENTIONS)
 
@@ -147,7 +148,7 @@ status-omp:
 	@echo "$(BOLD)Sync Status: $(CURDIR) → $(OMP_DIR)$(NC)"
 	@echo ""
 	$(call print_status,$(OMP_DIR)/config.yml,config.yml,$(APPLY_OMP_CONFIG) --check "$(OMP_CONFIG)/config.json" "$(OMP_DIR)")
-	$(call print_status,$(OMP_DIR)/AGENTS.md,AGENTS.md,$(SYNC_CONVENTIONS) --check $(OMP_CONVENTIONS))
+	$(call print_status,$(OMP_DIR)/RULES.md,RULES.md,$(SYNC_CONVENTIONS) --check $(OMP_CONVENTIONS))
 	$(print_legend)
 
 .PHONY: diff-omp
@@ -158,7 +159,7 @@ diff-omp:
 
 .PHONY: backup-omp
 backup-omp:
-	@if [ ! -f "$(OMP_DIR)/config.yml" ] && [ ! -f "$(OMP_DIR)/AGENTS.md" ]; then \
+	@if [ ! -f "$(OMP_DIR)/config.yml" ] && [ ! -f "$(OMP_DIR)/RULES.md" ]; then \
 		echo "$(YELLOW)Nothing to back up in $(OMP_DIR)$(NC)"; \
 	else \
 		backup_path="$(OMP_BACKUP_DIR)/omp_$$(date +%Y%m%d_%H%M%S)"; \
@@ -166,7 +167,7 @@ backup-omp:
 			echo "Would create backup at: $$backup_path"; \
 		else \
 			mkdir -p "$$backup_path" && \
-			for file in config.yml AGENTS.md; do \
+			for file in config.yml RULES.md; do \
 				if [ -f "$(OMP_DIR)/$$file" ]; then cp "$(OMP_DIR)/$$file" "$$backup_path/" || exit 1; fi; \
 			done && \
 			echo "$(GREEN)Backup created:$(NC) $$backup_path"; \

@@ -22,25 +22,25 @@ for tool in jq omp; do
   fi
 done
 
-base="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
+base="$1"
 home="$2"
 config="$home/config.yml"
 
+# omp ignores PI_CODING_AGENT_DIR while a named profile is active.
 omp_config() {
-  (cd "$home" && PI_CODING_AGENT_DIR="$PWD" omp config "$@")
+  (cd "$home" && OMP_PROFILE= PI_CODING_AGENT_DIR="$PWD" omp config "$@")
 }
 
+keys=$(jq -r 'keys_unsorted[]' "$base")
 changed=0
-while IFS= read -r key; do
+for key in $keys; do
   current='{}'
   # omp creates its database on the first call, so ask only when there is a config to read.
   if [ -f "$config" ]; then
     current=$(omp_config get "$key" --json | jq -c '.value // {}')
   fi
   merged=$(jq -c --arg key "$key" --argjson current "$current" '$current + .[$key]' "$base")
-  if jq -en --argjson a "$current" --argjson b "$merged" '$a == $b' >/dev/null; then
-    continue
-  fi
+  [ "$merged" = "$current" ] && continue
   changed=1
   [ "$check" = "1" ] && continue
   if [ "${DRY_RUN:-0}" = "1" ]; then
@@ -51,7 +51,7 @@ while IFS= read -r key; do
     omp_config set "$key" "$merged" >/dev/null
     echo "Updated: config.yml $key"
   fi
-done < <(jq -r 'keys_unsorted[]' "$base")
+done
 
 if [ "$check" = "1" ]; then
   exit "$changed"
