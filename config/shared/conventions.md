@@ -1,4 +1,4 @@
-- Never add Claude Code references, Co-Authored-By Claude, or any AI attribution to commits
+- Never add Claude Code references, Co-Authored-By Claude, or any AI attribution to commits or pull requests
 - Never reply human comments without asking
 - Never merge a PR or merge into main while there are uncommitted changes
 - Never mention task IDs or names on the comment lines
