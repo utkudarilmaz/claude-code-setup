@@ -139,5 +139,9 @@
   "skipAutoPermissionPrompt": true,
   "tui": "fullscreen",
   "timeFormat": "24-hour",
-  "outputStyle": "Explanatory"
+  "outputStyle": "Explanatory",
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  }
 }

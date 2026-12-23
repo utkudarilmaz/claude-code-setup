@@ -123,7 +123,11 @@ them into each home, see [Makefile Commands](../reference/makefile.md#settingsjs
   "skipAutoPermissionPrompt": true,   // Skip prompt for auto-approved actions
   "tui": "fullscreen",                // Full screen terminal UI
   "timeFormat": "24-hour",            // Clock format
-  "outputStyle": "Explanatory"        // Default output style
+  "outputStyle": "Explanatory",       // Default output style
+  "attribution": {                    // No Claude credit in commits or PRs
+    "commit": "",
+    "pr": ""
+  }
 }
 ```
 
