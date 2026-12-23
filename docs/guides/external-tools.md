@@ -75,14 +75,6 @@ later.
 4. Restart the harness, then run `bellek doctor` to check the server and the
    login.
 
-The plugin records sessions in every git repository and sends your prompts,
-closing messages and the paths of edited files to `https://bellek.si`. See
-[what leaves your machine](https://github.com/bellek-si/bellek/blob/main/docs/privacy.md).
-
-It also stops other tool calls until the model has read Bellek. To turn only
-that off, set `BELLEK_RECALL=briefing,prompt,files` in the shell that starts the
-harness.
-
 To update, upgrade the `bellek` command first, then the plugin:
 
 ```bash
