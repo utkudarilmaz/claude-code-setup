@@ -21,7 +21,8 @@ make update-omp
 ```
 
 Restart omp to load the plugin and the settings. Add MCP servers by hand from
-[MCP Servers](../reference/mcp-servers.md#omp).
+[MCP Servers](../reference/mcp-servers.md#omp). For shared memory between
+sessions, set up the [bellek plugin](external-tools.md#bellek).
 
 For another agent directory, such as a named profile, pass `TARGET_DIR`:
 
