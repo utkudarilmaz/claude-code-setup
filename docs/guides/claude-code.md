@@ -13,7 +13,7 @@ How to install, configure and update this setup in Claude Code. For omp, see
   - Linux: PulseAudio (`paplay`) or ALSA (`aplay`)
 
 `make update-claude` syncs only `settings.json` and `CLAUDE.md`. Set up Node.js, the
-language servers, the claudish model server, and third-party skills by hand
+language servers, the claudish model server, the bellek plugin, and third-party skills by hand
 from [External Tools](external-tools.md). Add MCP servers by hand from
 [MCP Servers](../reference/mcp-servers.md).
 

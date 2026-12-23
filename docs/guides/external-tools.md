@@ -1,8 +1,7 @@
 # External Tools
 
-Some plugins and skills enabled in the Claude Code `settings.json` need programs
-that Claude Code does not install. The Makefile does not install them either. Set up the
-ones you use on each machine with the steps below.
+Some plugins and skills need programs that neither the harness nor the Makefile
+installs. Set up the ones you use on each machine with the steps below.
 
 | Used by | Needs | Check |
 |---------|-------|-------|
@@ -12,6 +11,7 @@ ones you use on each machine with the steps below.
 | claudish-to-english plugin | a local model server | `/claudish` in Claude Code |
 | terraform MCP server | Docker | see [MCP Servers](../reference/mcp-servers.md) |
 | stripe plugin | Stripe CLI | `command -v stripe` |
+| bellek plugin | `bellek` | `bellek doctor` |
 | google-maps-scraper skill | Node.js (`npx`) | `ls ~/.claude/skills` |
 | anatomy skill | Node.js (`npx`) | `ls ~/.claude/skills` |
 
@@ -46,6 +46,44 @@ in [MCP Servers](../reference/mcp-servers.md#stripe).
   [docs.stripe.com/stripe-cli](https://docs.stripe.com/stripe-cli)
 
 Then run `stripe login` once.
+
+## Bellek
+
+[Bellek](https://github.com/bellek-si/bellek) is a shared memory for Claude Code
+and omp sessions. The repo does not turn its plugin on, because it needs an
+account and the `bellek` command on each machine. The plugin needs omp 18.3.2 or
+later.
+
+1. Install the command:
+   - macOS: `brew install bellek-si/tap/bellek`
+   - Linux: the release binary, with the steps in the
+     [Bellek README](https://github.com/bellek-si/bellek#1-install-bellek)
+2. Run `bellek login` once. Both harnesses use the same login.
+3. Install the plugin in each harness you use. It brings its own MCP server, so
+   do not add one by hand.
+
+   Claude Code:
+   ```bash
+   claude plugin marketplace add bellek-si/bellek
+   claude plugin install bellek@bellek --scope user
+   ```
+   omp:
+   ```bash
+   omp plugin marketplace add bellek-si/bellek
+   omp plugin install bellek@bellek
+   ```
+4. Restart the harness, then run `bellek doctor` to check the server and the
+   login.
+
+To update, upgrade the `bellek` command first, then the plugin:
+
+```bash
+claude plugin marketplace update bellek
+claude plugin update bellek@bellek
+
+omp plugin marketplace update bellek
+omp plugin upgrade bellek@bellek
+```
 
 ## Third-Party Skills
 
