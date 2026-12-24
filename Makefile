@@ -30,6 +30,8 @@ SYNC_CONVENTIONS := bash scripts/shared/sync-conventions.sh
 CLAUDE_CONVENTIONS = "$(TARGET_DIR)/CLAUDE.md" "$(SHARED_CONFIG)/conventions.md"
 # omp gives RULES.md to subagents, but not AGENTS.md.
 OMP_CONVENTIONS = "$(TARGET_DIR)/RULES.md" "$(SHARED_CONFIG)/conventions.md" "$(OMP_CONFIG)/conventions.append.md"
+OMP_THEME := themes/dark-cyberpunk-prompts.json
+OMP_THEME_FILES = "$(TARGET_DIR)/$(OMP_THEME)" "$(OMP_CONFIG)/$(OMP_THEME)"
 
 .DEFAULT_GOAL := help
 
@@ -54,10 +56,10 @@ help:
 	@echo "  $(GREEN)backup-claude$(NC)    Copy the home to ~/.claude-backups"
 	@echo ""
 	@echo "$(BOLD)omp$(NC) (~/.omp/agent):"
-	@echo "  $(GREEN)update-omp$(NC)       Merge the agent models into config.yml and write RULES.md"
+	@echo "  $(GREEN)update-omp$(NC)       Merge the settings into config.yml, write RULES.md and the theme"
 	@echo "  $(GREEN)status-omp$(NC)       Show whether the home matches the repo"
 	@echo "  $(GREEN)diff-omp$(NC)         Show what update-omp would change"
-	@echo "  $(GREEN)backup-omp$(NC)       Copy config.yml and RULES.md to ~/.omp-backups"
+	@echo "  $(GREEN)backup-omp$(NC)       Copy config.yml, RULES.md and the theme to ~/.omp-backups"
 	@echo ""
 	@echo "$(BOLD)Repository$(NC):"
 	@echo "  $(BLUE)test$(NC)             Run the test suites in tests/"
@@ -140,6 +142,7 @@ backup-claude:
 .PHONY: update-omp
 update-omp:
 	@echo "$(BOLD)Updating omp in $(TARGET_DIR)...$(NC) $(DRY_RUN_MSG)"
+	@DRY_RUN="$(DRY_RUN)" $(SYNC_CONVENTIONS) $(OMP_THEME_FILES)
 	@DRY_RUN="$(DRY_RUN)" $(APPLY_OMP_CONFIG) "$(OMP_CONFIG)/config.json" "$(TARGET_DIR)"
 	@DRY_RUN="$(DRY_RUN)" $(SYNC_CONVENTIONS) $(OMP_CONVENTIONS)
 
@@ -148,12 +151,14 @@ status-omp:
 	@echo "$(BOLD)Sync Status: $(CURDIR) → $(TARGET_DIR)$(NC)"
 	@echo ""
 	$(call print_status,$(TARGET_DIR)/config.yml,config.yml,$(APPLY_OMP_CONFIG) --check "$(OMP_CONFIG)/config.json" "$(TARGET_DIR)")
+	$(call print_status,$(TARGET_DIR)/$(OMP_THEME),$(OMP_THEME),$(SYNC_CONVENTIONS) --check $(OMP_THEME_FILES))
 	$(call print_status,$(TARGET_DIR)/RULES.md,RULES.md,$(SYNC_CONVENTIONS) --check $(OMP_CONVENTIONS))
 	$(print_legend)
 
 .PHONY: diff-omp
 diff-omp:
 	@echo "$(BOLD)Differences: $(TARGET_DIR) vs $(CURDIR)$(NC)"
+	@DRY_RUN=1 $(SYNC_CONVENTIONS) $(OMP_THEME_FILES)
 	@DRY_RUN=1 $(APPLY_OMP_CONFIG) "$(OMP_CONFIG)/config.json" "$(TARGET_DIR)"
 	@DRY_RUN=1 $(SYNC_CONVENTIONS) $(OMP_CONVENTIONS)
 
@@ -167,8 +172,8 @@ backup-omp:
 			echo "Would create backup at: $$backup_path"; \
 		else \
 			mkdir -p "$$backup_path" && \
-			for file in config.yml RULES.md; do \
-				if [ -f "$(TARGET_DIR)/$$file" ]; then cp "$(TARGET_DIR)/$$file" "$$backup_path/" || exit 1; fi; \
+			for file in config.yml RULES.md $(OMP_THEME); do \
+				if [ -f "$(TARGET_DIR)/$$file" ]; then mkdir -p "$$(dirname "$$backup_path/$$file")" && cp "$(TARGET_DIR)/$$file" "$$backup_path/$$file" || exit 1; fi; \
 			done && \
 			echo "$(GREEN)Backup created:$(NC) $$backup_path"; \
 		fi \

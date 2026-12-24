@@ -83,7 +83,7 @@ harness-setup/
 ├── config/
 │   ├── shared/conventions.md        # Global conventions for both harnesses
 │   ├── claude/settings.json         # Base settings merged into each Claude home
-│   └── omp/                         # Agent models and the notes added to RULES.md
+│   └── omp/                         # Settings, theme and the notes added to RULES.md
 ├── scripts/                         # shared/, claude/ and omp/ scripts used by the Makefile
 ├── tests/                           # shared/, claude/ and omp/ test suites
 ├── docs/                            # Guides and references

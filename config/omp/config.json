@@ -17,5 +17,7 @@
     "task-brief": "@opus",
     "tester": "@opus",
     "text-slop-cleaner": "@opus"
-  }
+  },
+  "theme.dark": "dark-cyberpunk-prompts",
+  "extensionRenderers.assistantText": true
 }

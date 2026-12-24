@@ -99,16 +99,17 @@ nothing, so local keys and overrides do not count as a difference.
 
 ## omp
 
-`make update-omp` writes `config.yml` and `RULES.md`. The
+`make update-omp` writes `config.yml`, `RULES.md` and one theme file. The
 [omp guide](../guides/omp.md#what-make-update-omp-writes) says what goes into each
 file and what is kept. `omp` and `jq` are required.
 
 `scripts/omp/apply-config.sh` does the `config.yml` merge. Each top-level key in
-`config/omp/config.json` is an omp setting that holds a map. The script reads the
-current map with `omp config get`, puts the repo entries on top, and saves it
-with `omp config set`.
+`config/omp/config.json` is an omp setting. The script reads the current value
+with `omp config get` and saves the new one with `omp config set`. When the
+setting holds a map, the repo entries go on top and your other entries stay. Any
+other value is replaced.
 
-`make backup-omp` copies only the two files that `make update-omp` writes.
+`make backup-omp` copies only the files that `make update-omp` writes.
 
 ## What the Makefile Does Not Do
 

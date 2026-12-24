@@ -78,7 +78,7 @@ folder:
 |--------|-------|----------------|
 | `hooks/shared/` | Scripts with the rules both harnesses enforce | The two folders below |
 | `hooks/claude/` | `hooks.json` and scripts only Claude Code needs | `hooks` in `.claude-plugin/plugin.json` |
-| `hooks/omp/` | `core-hooks.ts` | `omp.extensions` in `package.json` |
+| `hooks/omp/` | `core-hooks.ts` with the rules, and `chat-view.ts` with the [chat view](../guides/omp.md#chat-view) | `omp.extensions` in `package.json` |
 
 An install copies all three folders, but a harness never loads the other one's
 files. Keep hooks out of `hooks/hooks.json`, `hooks/pre/` and `hooks/post/`,
@@ -130,7 +130,7 @@ each hook.
 └── marketplace.json            # Marketplace "harness-setup", lists core
 plugins/core/
 ├── .claude-plugin/plugin.json  # Plugin manifest, no version
-├── package.json                # Points omp at its hook, no version
+├── package.json                # Points omp at its extensions, no version
 ├── agents/<name>.md            # 13 agents
 ├── skills/<name>/              # 13 skills
 │   ├── SKILL.md
@@ -138,12 +138,12 @@ plugins/core/
 ├── hooks/
 │   ├── shared/                 # Protection scripts for both harnesses
 │   ├── claude/                 # hooks.json and notification.sh
-│   └── omp/                    # core-hooks.ts
+│   └── omp/                    # core-hooks.ts and chat-view.ts
 └── README.md
 config/
 ├── shared/conventions.md       # Global conventions for both harnesses
 ├── claude/settings.json        # Base settings, synced by make update-claude
-└── omp/                        # Agent models and omp notes, synced by make update-omp
+└── omp/                        # Settings, theme and omp notes, synced by make update-omp
 ```
 
 A plugin cannot ship settings or global conventions, so those live in
