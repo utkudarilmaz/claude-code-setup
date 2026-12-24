@@ -14,7 +14,7 @@ interface Message {
 }
 
 function promptText(message: Message): string {
-	if (message.role === "custom" && message.customType === "skill-prompt") {
+	if (message.role === "custom" && message.customType === "skill-prompt" && message.attribution === "user") {
 		const { name, args, prompt } = message.details ?? {};
 		return prompt ?? (name ? `/skill:${name} ${args ?? ""}` : "");
 	}

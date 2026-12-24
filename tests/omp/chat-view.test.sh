@@ -53,6 +53,9 @@ const draw = (message, contentIndex = 0, streaming = false) =>
 start(user("first prompt"));
 check("shows the prompt", row().trim() === "❯ first prompt");
 check("fills the row", row().length === 60);
+const colors = [];
+widget(undefined, { fg: (key, text) => (colors.push(key), text), bg: (key, text) => (colors.push(key), text) }).render(60);
+check("uses the prompt colors of the theme", colors.sort().join() === "userMessageBg,userMessageText");
 start(user([text("two\nlines\x1b[31m"), { type: "image" }]));
 check("puts the prompt on one line without control characters", row().trim() === "❯ two lines [31m");
 start(user("x".repeat(200)));
@@ -62,7 +65,9 @@ start(user("from omp", { synthetic: true }));
 start(user("from an agent", { attribution: "agent" }));
 start(reply(1, "stop", [text("a reply")]));
 check("ignores messages the user did not write", row().trim() === "❯ kept");
-start({ role: "custom", customType: "skill-prompt", details: { name: "docs", args: "all" } });
+start({ role: "custom", customType: "skill-prompt", details: { name: "auto" } });
+check("ignores a skill that omp loads by itself", row().trim() === "❯ kept");
+start({ role: "custom", customType: "skill-prompt", attribution: "user", details: { name: "docs", args: "all" } });
 check("shows a skill command", row().trim() === "❯ /skill:docs all");
 
 const answer = reply(10, "stop", [text("done"), text("more")]);
@@ -71,6 +76,8 @@ handlers.message_end({ message: answer }, ctx);
 check("labels the final reply", draw(answer) === "# ◆ Final answer\n\ndone");
 check("redraws the final reply", redrawn.join() === "10");
 check("labels only the first text of a reply", draw(answer, 1) === undefined);
+const thoughtful = reply(10, "stop", [{ type: "thinking", thinking: "hm" }, text("\n"), text("done")]);
+check("labels the first text after thinking and blank text", draw(thoughtful, 2) === "# ◆ Final answer\n\ndone");
 check("does not label while streaming", draw(answer, 0, true) === undefined);
 
 handlers.message_end({ message: reply(20, "toolUse", [text("looking")]) }, ctx);
@@ -86,9 +93,21 @@ check("shows the last prompt of a resumed session", row().trim() === "❯ old pr
 check("labels the final reply of a resumed session", draw(reply(40, "stop", [text("old answer")])) !== undefined);
 check("does not label other replies of a resumed session", draw(reply(30, "stop", [text("looking")])) === undefined);
 
-branch = [];
-handlers.session_switch({}, ctx);
-check("removes the prompt in an empty session", widget === undefined);
+const skill = { type: "custom_message", customType: "skill-prompt", attribution: "user", details: { name: "docs", args: "all" } };
+branch = [{ type: "message", message: user("older prompt") }, skill];
+handlers.session_start({}, ctx);
+check("shows the last skill command of a resumed session", row().trim() === "❯ /skill:docs all");
+
+for (const event of ["session_switch", "session_branch", "session_tree"]) {
+  branch = [{ type: "message", message: user(event) }, { type: "message", message: reply(50, "stop", [text("answer")]) }];
+  handlers[event]?.({}, ctx);
+  check(`shows the last prompt after ${event}`, row()?.trim() === `❯ ${event}`);
+  check(`labels the final reply after ${event}`, draw(reply(50, "stop", [text("answer")])) !== undefined);
+  branch = [];
+  handlers[event]?.({}, ctx);
+  check(`removes the prompt when ${event} opens an empty session`, widget === undefined);
+  check(`forgets the old final replies after ${event}`, draw(reply(50, "stop", [text("answer")])) === undefined);
+}
 
 ctx.hasUI = false;
 start(user("no screen"));

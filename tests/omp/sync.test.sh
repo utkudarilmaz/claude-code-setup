@@ -51,6 +51,8 @@ check "every agent has a model, and every model names an agent" \
 check "every role an agent uses is defined" \
   test "$(jq '(.modelRoles | keys) as $roles | [.["task.agentModelOverrides"][] | ltrimstr("@")] - $roles == []' "$CONFIG")" = "true"
 check "the repo does not set the default model" test "$(jq '.modelRoles | has("default")' "$CONFIG")" = "false"
+check "every theme color is a hex value, a number, empty or a defined variable" \
+  test "$(jq -c '(.vars | keys) as $vars | [.colors, .export, .terminal | .. | strings | select(. != "" and (test("^#[0-9a-fA-F]{6}$") | not))] - $vars' "$REPO_ROOT/config/omp/themes/dark-cyberpunk-prompts.json")" = "[]"
 
 # --- a missing home, in a path with a space ---
 HOME_DIR="$TMP/new home/agent"
@@ -84,12 +86,21 @@ OUTPUT=$(run_make update-omp TARGET_DIR="$HOME_DIR" DRY_RUN=1)
 check "DRY_RUN=1 names every setting" test "$(echo "$OUTPUT" | grep -c '^Would update: config.yml')" = "4"
 check "DRY_RUN=1 leaves config.yml alone" cmp -s "$TMP/before/config.yml" "$HOME_DIR/config.yml"
 check "DRY_RUN=1 leaves RULES.md alone" cmp -s "$TMP/before/RULES.md" "$HOME_DIR/RULES.md"
+OUTPUT=$(run_make diff-omp TARGET_DIR="$HOME_DIR")
+check "diff-omp names every setting and file" test "$(echo "$OUTPUT" | grep -c '^Would update: ')" = "6"
+check "diff-omp changes nothing" diff -r -x agent.db "$TMP/before" "$HOME_DIR"
 check "status-omp calls every file different" \
   test "$(run_make status-omp TARGET_DIR="$HOME_DIR" | grep -c '(differs)')" = "3"
 
 run_make backup-omp TARGET_DIR="$HOME_DIR" >/dev/null
 check "backup-omp copies the synced files" \
   test "$(cd "$TMP"/backups/omp_* && find . -type f | LC_ALL=C sort | tr '\n' ' ')" = "./RULES.md ./config.yml ./themes/dark-cyberpunk-prompts.json "
+
+mkdir -p "$TMP/theme only/themes"
+echo '{}' > "$TMP/theme only/themes/dark-cyberpunk-prompts.json"
+run_make backup-omp TARGET_DIR="$TMP/theme only" BACKUP_DIR="$TMP/theme backups" >/dev/null
+check "backup-omp copies a home that has only the theme" \
+  test "$(cd "$TMP/theme backups"/omp_* && find . -type f)" = "./themes/dark-cyberpunk-prompts.json"
 
 OMP_PROFILE=work run_make update-omp TARGET_DIR="$HOME_DIR" >/dev/null
 check "update-omp writes to TARGET_DIR while a profile is active" \

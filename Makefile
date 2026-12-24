@@ -164,7 +164,7 @@ diff-omp:
 
 .PHONY: backup-omp
 backup-omp:
-	@if [ ! -f "$(TARGET_DIR)/config.yml" ] && [ ! -f "$(TARGET_DIR)/RULES.md" ]; then \
+	@if [ ! -f "$(TARGET_DIR)/config.yml" ] && [ ! -f "$(TARGET_DIR)/RULES.md" ] && [ ! -f "$(TARGET_DIR)/$(OMP_THEME)" ]; then \
 		echo "$(YELLOW)Nothing to back up in $(TARGET_DIR)$(NC)"; \
 	else \
 		backup_path="$(BACKUP_DIR)/omp_$$(date +%Y%m%d_%H%M%S)"; \
