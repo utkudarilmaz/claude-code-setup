@@ -76,7 +76,7 @@ harness-setup/
 ├── .claude-plugin/marketplace.json  # Marketplace "harness-setup", read by both harnesses
 ├── plugins/core/                    # The core plugin
 │   ├── .claude-plugin/plugin.json   # Plugin manifest, points Claude Code at its hooks
-│   ├── package.json                 # Points omp at its hook
+│   ├── package.json                 # Points omp at its extensions
 │   ├── agents/                      # Agent definitions
 │   ├── skills/                      # Skills, each with SKILL.md and most with references/
 │   └── hooks/                       # shared/, claude/ and omp/

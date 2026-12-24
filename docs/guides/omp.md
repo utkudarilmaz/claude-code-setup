@@ -43,9 +43,8 @@ never touches. The conventions are in `RULES.md` because omp gives subagents tha
 file, but not `AGENTS.md`.
 
 In `config.yml`, only the entries that the repo names change, which includes your
-dark theme. Your default model,
-models for other agents, and all other settings stay. An entry that the repo
-later drops stays too, so remove it by hand. There is no overrides file: if you
+dark theme. Your default model, models for other agents, and all other settings
+stay. An entry that the repo later drops stays too, so remove it by hand. There is no overrides file: if you
 change an entry that the repo sets, the next sync puts the repo value back.
 
 Run `make diff-omp` first to see the changes, or `make backup-omp` to copy the
