@@ -4,6 +4,7 @@
 
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 CONFIG="$REPO_ROOT/config/omp/config.json"
+SETTINGS=$(jq length "$CONFIG")
 FAILURES=0
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
@@ -68,6 +69,9 @@ run_make update-omp TARGET_DIR="$HOME_DIR" >/dev/null
 check "update-omp sets the model roles" test "$(value .modelRoles.opus)" = "$(jq -r .modelRoles.opus "$CONFIG")"
 check "update-omp sets the theme" test "$(value .theme.dark)" = "$(jq -r '.["theme.dark"]' "$CONFIG")"
 check "update-omp turns on reply renderers" test "$(value .extensionRenderers.assistantText)" = "true"
+check "update-omp sets the preset that omp needs to use the status bar items" test "$(value .statusLine.preset)" = "custom"
+check "update-omp sets the status bar items in order" \
+  test "$(value '.statusLine.rightSegments | join(" ")')" = "$(jq -r '.["statusLine.rightSegments"] | join(" ")' "$CONFIG")"
 check "update-omp installs the theme it selects" \
   test "$(jq -r .name "$HOME_DIR/themes/$(value .theme.dark).json")" = "$(value .theme.dark)"
 check "update-omp writes the conventions and the omp notes" \
@@ -83,11 +87,11 @@ echo '{}' > "$HOME_DIR/themes/dark-cyberpunk-prompts.json"
 cp -R "$HOME_DIR" "$TMP/before"
 
 OUTPUT=$(run_make update-omp TARGET_DIR="$HOME_DIR" DRY_RUN=1)
-check "DRY_RUN=1 names every setting" test "$(echo "$OUTPUT" | grep -c '^Would update: config.yml')" = "4"
+check "DRY_RUN=1 names every setting" test "$(echo "$OUTPUT" | grep -c '^Would update: config.yml')" = "$SETTINGS"
 check "DRY_RUN=1 leaves config.yml alone" cmp -s "$TMP/before/config.yml" "$HOME_DIR/config.yml"
 check "DRY_RUN=1 leaves RULES.md alone" cmp -s "$TMP/before/RULES.md" "$HOME_DIR/RULES.md"
 OUTPUT=$(run_make diff-omp TARGET_DIR="$HOME_DIR")
-check "diff-omp names every setting and file" test "$(echo "$OUTPUT" | grep -c '^Would update: ')" = "6"
+check "diff-omp names every setting and file" test "$(echo "$OUTPUT" | grep -c '^Would update: ')" = "$((SETTINGS + 2))"
 check "diff-omp changes nothing" diff -r -x agent.db "$TMP/before" "$HOME_DIR"
 check "status-omp calls every file different" \
   test "$(run_make status-omp TARGET_DIR="$HOME_DIR" | grep -c '(differs)')" = "3"

@@ -19,5 +19,15 @@
     "text-slop-cleaner": "@opus"
   },
   "theme.dark": "dark-cyberpunk-prompts",
-  "extensionRenderers.assistantText": true
+  "extensionRenderers.assistantText": true,
+  "statusLine.preset": "custom",
+  "statusLine.leftSegments": ["pi", "hostname", "model", "mode", "path", "git", "pr", "session", "subagents", "time"],
+  "statusLine.rightSegments": ["session_name", "token_rate", "usage", "cost", "context_pct", "time_spent"],
+  "statusLine.segmentOptions": {
+    "model": { "showThinkingLevel": true },
+    "path": { "abbreviate": true, "maxLength": 60 },
+    "git": { "showBranch": true, "showStaged": true, "showUnstaged": true, "showUntracked": true },
+    "time": { "format": "24h", "showSeconds": true },
+    "usage": { "showResetCredits": false }
+  }
 }

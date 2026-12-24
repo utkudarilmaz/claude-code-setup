@@ -15,7 +15,7 @@ harness are synced with `make`, and each machine keeps its own keys and secrets.
   uncommitted changes. In Claude Code they also play a sound on notifications.
 - **Conventions** - one file of global rules, used by both harnesses.
 - **Settings** - plugins, status line and skill toggles for Claude Code, and
-  agent models and a dark theme for omp.
+  agent models, a dark theme and status bar items for omp.
 - **Chat view** - in omp, your prompts and the final answer stand out. See
   [Chat View](docs/guides/omp.md#chat-view).
 
