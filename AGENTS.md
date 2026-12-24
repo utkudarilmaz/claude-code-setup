@@ -1,4 +1,4 @@
-# CLAUDE.md
+# AGENTS.md
 
 This file provides guidance to Claude Code (claude.ai/code) and omp when working with code in this repository.
 
@@ -27,7 +27,7 @@ harness-setup/
 ├── .claude/settings.local.json      # Project settings for working on this repo only
 ├── .github/workflows/test.yml       # Runs make test on Linux and macOS
 ├── Makefile                         # Syncs config/ into a home, one command per harness
-├── CLAUDE.md                        # Guidance for contributors, read by both harnesses
+├── AGENTS.md                        # Guidance for contributors, read by both harnesses
 └── README.md
 ```
 
@@ -37,7 +37,7 @@ Files for both harnesses go in `shared/`, and files for one go in `claude/` or `
 
 |File|Purpose|Scope|
 |---|---|---|
-|`CLAUDE.md` (root)|Repository documentation for contributors|This repo only|
+|`AGENTS.md` (root)|Repository documentation for contributors|This repo only|
 |`config/shared/conventions.md`|Global conventions|All projects, once synced to `~/.claude/CLAUDE.md` or `~/.omp/agent/RULES.md`|
 |`config/omp/conventions.append.md`|How omp reads the plugin's `core:` names and file paths|Added to the end of the omp file|
 

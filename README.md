@@ -92,7 +92,7 @@ harness-setup/
 ├── .claude/settings.local.json      # Project settings for working on this repo only
 ├── .github/workflows/test.yml       # Runs make test on Linux and macOS
 ├── Makefile                         # Syncs config/ into a home, one command per harness
-├── CLAUDE.md                        # Guidance for contributors, read by both harnesses
+├── AGENTS.md                        # Guidance for contributors, read by both harnesses
 └── README.md
 ```
 
