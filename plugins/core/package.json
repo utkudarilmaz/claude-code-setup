@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "omp": {
-    "extensions": ["./hooks/omp/core-hooks.ts"]
+    "extensions": ["./hooks/omp/core-hooks.ts", "./hooks/omp/chat-view.ts"]
   }
 }

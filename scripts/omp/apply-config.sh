@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Usage: apply-config.sh [--check] <base config.json> <omp agent dir>
 # Merges each record in the base into the same omp setting. Base entries win, other entries stay.
+# Any other value in the base replaces the setting.
 # Env: DRY_RUN=1 prints the change and writes nothing.
 set -euo pipefail
 
@@ -34,12 +35,12 @@ omp_config() {
 keys=$(jq -r 'keys_unsorted[]' "$base")
 changed=0
 for key in $keys; do
-  current='{}'
+  current='null'
   # omp creates its database on the first call, so ask only when there is a config to read.
   if [ -f "$config" ]; then
-    current=$(omp_config get "$key" --json | jq -c '.value // {}')
+    current=$(omp_config get "$key" --json | jq -c '.value')
   fi
-  merged=$(jq -c --arg key "$key" --argjson current "$current" '$current + .[$key]' "$base")
+  merged=$(jq -c --arg key "$key" --argjson current "$current" '.[$key] | if type == "object" then $current + . else . end' "$base")
   [ "$merged" = "$current" ] && continue
   changed=1
   [ "$check" = "1" ] && continue
@@ -48,7 +49,7 @@ for key in $keys; do
     diff <(jq -S . <<<"$current") <(jq -S . <<<"$merged") || true
   else
     mkdir -p "$home"
-    omp_config set "$key" "$merged" >/dev/null
+    omp_config set "$key" "$(jq -r . <<<"$merged")" >/dev/null
     echo "Updated: config.yml $key"
   fi
 done

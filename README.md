@@ -15,7 +15,9 @@ harness are synced with `make`, and each machine keeps its own keys and secrets.
   uncommitted changes. In Claude Code they also play a sound on notifications.
 - **Conventions** - one file of global rules, used by both harnesses.
 - **Settings** - plugins, status line and skill toggles for Claude Code, and
-  agent models for omp.
+  agent models and a dark theme for omp.
+- **Chat view** - in omp, your prompts and the final answer stand out. See
+  [Chat View](docs/guides/omp.md#chat-view).
 
 MCP servers and the programs some plugins need are not installed by the repo.
 See [External Tools](docs/guides/external-tools.md) and
@@ -76,21 +78,21 @@ harness-setup/
 ├── .claude-plugin/marketplace.json  # Marketplace "harness-setup", read by both harnesses
 ├── plugins/core/                    # The core plugin
 │   ├── .claude-plugin/plugin.json   # Plugin manifest, points Claude Code at its hooks
-│   ├── package.json                 # Points omp at its hook
+│   ├── package.json                 # Points omp at its extensions
 │   ├── agents/                      # Agent definitions
 │   ├── skills/                      # Skills, each with SKILL.md and most with references/
 │   └── hooks/                       # shared/, claude/ and omp/
 ├── config/
 │   ├── shared/conventions.md        # Global conventions for both harnesses
 │   ├── claude/settings.json         # Base settings merged into each Claude home
-│   └── omp/                         # Agent models and the notes added to RULES.md
+│   └── omp/                         # Settings, theme and the notes added to RULES.md
 ├── scripts/                         # shared/, claude/ and omp/ scripts used by the Makefile
 ├── tests/                           # shared/, claude/ and omp/ test suites
 ├── docs/                            # Guides and references
 ├── .claude/settings.local.json      # Project settings for working on this repo only
 ├── .github/workflows/test.yml       # Runs make test on Linux and macOS
 ├── Makefile                         # Syncs config/ into a home, one command per harness
-├── CLAUDE.md                        # Guidance for contributors, read by both harnesses
+├── AGENTS.md                        # Guidance for contributors, read by both harnesses
 └── README.md
 ```
 
@@ -99,7 +101,7 @@ harness-setup/
 | Guide | Description |
 |-------|-------------|
 | [Claude Code](docs/guides/claude-code.md) | Install, settings, plugins, hooks and updates |
-| [omp](docs/guides/omp.md) | Install, agent models, hooks and updates |
+| [omp](docs/guides/omp.md) | Install, agent models, chat view, hooks and updates |
 | [External Tools](docs/guides/external-tools.md) | Programs the plugins and skills need, set up by hand |
 | [Contributing](docs/guides/contributing.md) | Adding agents, skills, hooks |
 | [Extension Model](docs/architecture/extension-model.md) | How skills, agents and hooks fit together |

@@ -7,7 +7,7 @@ How to install, configure and update this setup in omp. For Claude Code, see
 
 - **omp**
 - **Bash** - for the hook scripts
-- **jq** - to merge the agent models on sync
+- **jq** - to merge the settings on sync
 
 ## New Machine
 
@@ -36,24 +36,43 @@ make update-omp TARGET_DIR=$HOME/.omp/profiles/work/agent
 |------------------------|------------|
 | `RULES.md` | `config/shared/conventions.md`, then `config/omp/conventions.append.md` |
 | `config.yml` | Its own values, with the entries from `config/omp/config.json` on top |
+| `themes/dark-cyberpunk-prompts.json` | The same file in `config/omp/themes/` |
 
 `RULES.md` is replaced whole. Put your own rules in `AGENTS.md`, which the repo
 never touches. The conventions are in `RULES.md` because omp gives subagents that
 file, but not `AGENTS.md`.
 
-In `config.yml`, only the entries that the repo names change. Your default model,
-models for other agents, and all other settings stay. An entry that the repo
-later drops stays too, so remove it by hand. There is no overrides file: if you
-change an entry that the repo sets, the next sync puts the repo value back.
+In `config.yml`, only the entries that the repo names change, which includes your
+dark theme. Your default model, models for other agents, and all other settings
+stay. An entry that the repo later drops stays too, so remove it by hand. There is
+no overrides file: if you change an entry that the repo sets, the next sync puts
+the repo value back.
 
-Run `make diff-omp` first to see the changes, or `make backup-omp` to copy both
-files.
+Run `make diff-omp` first to see the changes, or `make backup-omp` to copy the
+files first.
 
 ### Agent Models
 
 omp ignores the `model` line of agents in Claude Code plugins. The repo sets the
 same models in `config/omp/config.json` instead: the `opus` and `fable` roles
 name the models, and each agent points at one of the roles.
+
+## Chat View
+
+The plugin and the synced settings make a long chat easier to scan:
+
+| Part | How it looks | Comes from |
+|------|--------------|------------|
+| Your prompts | White text on a teal box | The `dark-cyberpunk-prompts` theme |
+| Your last prompt | One line above the input, in the prompt colors | `chat-view.ts` in the plugin |
+| The reply that ends a turn | A `◆ Final answer` heading | `chat-view.ts`, when `extensionRenderers.assistantText` is on |
+
+The theme is a copy of the built-in `dark-cyberpunk` with other prompt colors. With
+another theme, the last two parts still work and use the colors of that theme. The
+heading is only drawn on screen. It is not saved in the session or sent to the
+model.
+
+`Alt+PageUp` and `Alt+PageDown` move between your prompts. They are part of omp.
 
 ## Using the Skills
 
@@ -84,8 +103,8 @@ for one session:
 omp -e ./plugins/core
 ```
 
-Use `-e`, not `--plugin-dir`, which does not load the hook. Run
-`make update-omp` first, for the reason in
+Use `-e`, not `--plugin-dir`, which does not load the hook or the chat view.
+Run `make update-omp` first, for the reason in
 [Differences From Claude Code](#differences-from-claude-code).
 
 ## Hooks

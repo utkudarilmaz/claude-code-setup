@@ -129,8 +129,8 @@ check "no plugin file uses \${CLAUDE_SKILL_DIR}, which omp does not replace" \
 # --- each harness loads its own hooks ---
 check "Claude Code loads hooks/claude/hooks.json" \
   test "$(jq -r .hooks "$PLUGIN/.claude-plugin/plugin.json")" = "./hooks/claude/hooks.json"
-check "omp loads hooks/omp/core-hooks.ts" \
-  test "$(jq -c .omp.extensions "$PLUGIN/package.json")" = '["./hooks/omp/core-hooks.ts"]'
+check "omp loads the hook and the chat view" \
+  test "$(jq -c .omp.extensions "$PLUGIN/package.json")" = '["./hooks/omp/core-hooks.ts","./hooks/omp/chat-view.ts"]'
 check "package.json pins no version" test "$(jq 'has("version")' "$PLUGIN/package.json")" = "false"
 check "no hook sits where a harness loads it by default" \
   bash -c '! ls "$0/hooks/hooks.json" "$0/hooks/pre" "$0/hooks/post" 2>/dev/null | grep -q .' "$PLUGIN"
