@@ -173,7 +173,9 @@ backup-omp:
 		else \
 			mkdir -p "$$backup_path" && \
 			for file in config.yml RULES.md $(OMP_THEME); do \
-				if [ -f "$(TARGET_DIR)/$$file" ]; then mkdir -p "$$(dirname "$$backup_path/$$file")" && cp "$(TARGET_DIR)/$$file" "$$backup_path/$$file" || exit 1; fi; \
+				[ -f "$(TARGET_DIR)/$$file" ] || continue; \
+				mkdir -p "$$(dirname "$$backup_path/$$file")" && \
+				cp "$(TARGET_DIR)/$$file" "$$backup_path/$$file" || exit 1; \
 			done && \
 			echo "$(GREEN)Backup created:$(NC) $$backup_path"; \
 		fi \

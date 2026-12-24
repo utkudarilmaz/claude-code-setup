@@ -34,7 +34,7 @@ let render;
 register({ on: (event, handler) => (handlers[event] = handler), registerAssistantTextRenderer: fn => (render = fn) });
 
 let widget;
-let redrawn = [];
+const redrawn = [];
 let branch = [];
 const ctx = {
   hasUI: true,

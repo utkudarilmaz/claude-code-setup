@@ -24,8 +24,8 @@ function promptText(message: Message): string {
 	return message.content.map(block => (block.type === "text" ? block.text : "")).join(" ");
 }
 
-function oneLine(text: string): string {
-	return text.replace(/[\s\p{Cc}]+/gu, " ").trim();
+function promptLine(message: Message): string {
+	return promptText(message).replace(/[\s\p{Cc}]+/gu, " ").trim();
 }
 
 function showPrompt(ctx: ExtensionContext, text: string): void {
@@ -51,9 +51,9 @@ export default function (pi: ExtensionAPI): void {
 			if (entry.type === "message") {
 				const { message } = entry;
 				if (message.role === "assistant" && message.stopReason === "stop") finalReplies.add(message.timestamp);
-				latest = oneLine(promptText(message as Message)) || latest;
+				latest = promptLine(message as Message) || latest;
 			} else if (entry.type === "custom_message") {
-				latest = oneLine(promptText({ ...entry, role: "custom" } as Message)) || latest;
+				latest = promptLine({ ...entry, role: "custom" } as Message) || latest;
 			}
 		}
 		showPrompt(ctx, latest);
@@ -64,7 +64,7 @@ export default function (pi: ExtensionAPI): void {
 	pi.on("session_branch", readSession);
 	pi.on("session_tree", readSession);
 	pi.on("message_start", ({ message }, ctx) => {
-		const text = oneLine(promptText(message as Message));
+		const text = promptLine(message as Message);
 		if (text) showPrompt(ctx, text);
 	});
 	pi.on("message_end", ({ message }, ctx) => {

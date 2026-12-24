@@ -40,7 +40,7 @@ for key in $keys; do
   if [ -f "$config" ]; then
     current=$(omp_config get "$key" --json | jq -c '.value')
   fi
-  merged=$(jq -c --arg key "$key" --argjson current "$current" '.[$key] | if type == "object" then ($current // {}) + . else . end' "$base")
+  merged=$(jq -c --arg key "$key" --argjson current "$current" '.[$key] | if type == "object" then $current + . else . end' "$base")
   [ "$merged" = "$current" ] && continue
   changed=1
   [ "$check" = "1" ] && continue
