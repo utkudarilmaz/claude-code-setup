@@ -71,7 +71,7 @@ To add a new agent, skill, or hook, follow [docs/guides/contributing.md](docs/gu
 
 ## Testing
 
-Run `make test` to execute every `tests/*/*.test.sh` suite. They cover the hook scripts, the settings merges, the Makefile targets, and the plugin layout (`claude plugin validate` runs when the CLI is installed). The omp hook and chat view tests need Node 22.18 or newer and are skipped without it. Add tests when changing any of them. CI runs the same suite on Linux and macOS.
+Run `make test` to execute every `tests/*/*.test.sh` suite. They cover the hook scripts, the settings merges, the Makefile targets, and the plugin layout (`claude plugin validate` runs when the CLI is installed). The omp hook tests need Node 22.18 or newer and are skipped without it. Add tests when changing any of them. CI runs the same suite on Linux and macOS.
 
 To try plugin changes in a session before they are on `main`, run `claude --plugin-dir ./plugins/core` or `omp -e ./plugins/core`.
 
