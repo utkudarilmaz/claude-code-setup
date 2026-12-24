@@ -30,7 +30,7 @@ case "$1 $2" in
   "config get") jq --arg k "$3" '{key: $k, value: getpath($k / ".")}' "$file" ;;
   "config set")
     [ -f "$file" ] || echo '{}' > "$file"
-    jq --arg k "$3" --arg v "$4" 'setpath($k / "."; $v | fromjson? // $v)' "$file" > "$file.tmp" && mv "$file.tmp" "$file"
+    jq --arg k "$3" --arg v "$4" 'setpath($k / "."; try ($v | fromjson) catch $v)' "$file" > "$file.tmp" && mv "$file.tmp" "$file"
     ;;
   *) exit 1 ;;
 esac

@@ -79,8 +79,8 @@ It is not saved in the session or sent to the model.
 The `statusLine` entries in `config/omp/config.json` choose the items and their
 order. omp uses them only when `statusLine.preset` is `custom`:
 
-- **Left:** omp icon, hostname, model, mode, path, git, pull request, session ID,
-  subagents, clock
+- **Left:** omp icon, hostname, model, mode, path, git, extension statuses, pull
+  request, session ID, subagents, clock
 - **Right:** session name, tokens per second, plan usage, cost, context used,
   active time
 
@@ -88,6 +88,21 @@ omp hides an item that has nothing to show. The badge for saved limit resets is
 off, so run `/usage reset` to list them. On a subscription, the cost is an
 estimate at API prices. The theme gives it a `$` in place of the omp
 subscription icon.
+
+### Worktree Name
+
+The path and git items show the folder the session is in. When the agent works in
+another worktree of the same repo, `worktree-status.ts` in the plugin adds the name
+of that worktree after them. It follows files the agent edits, and `cd`, `git -C`
+and `make -C` in its commands.
+
+The name goes away when the agent works in the session folder again, or when the
+worktree is removed. It does not follow subagents, `eval` code or paths in shell
+variables, and a resumed session shows it only after the next edit or command.
+
+The name is an extension status, so statuses of other extensions show in the same
+place. `statusLine.showHookStatus` is off because omp would show them a second time
+below the bar.
 
 ## Using the Skills
 

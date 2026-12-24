@@ -78,7 +78,7 @@ folder:
 |--------|-------|----------------|
 | `hooks/shared/` | Scripts with the rules both harnesses enforce | The two folders below |
 | `hooks/claude/` | `hooks.json` and scripts only Claude Code needs | `hooks` in `.claude-plugin/plugin.json` |
-| `hooks/omp/` | `core-hooks.ts` with the rules, and `chat-view.ts` with the [chat view](../guides/omp.md#chat-view) | `omp.extensions` in `package.json` |
+| `hooks/omp/` | `core-hooks.ts` with the rules, `chat-view.ts` with the [chat view](../guides/omp.md#chat-view), and `worktree-status.ts` with the [worktree name](../guides/omp.md#worktree-name) | `omp.extensions` in `package.json` |
 
 An install copies all three folders, but a harness never loads the other one's
 files. Keep hooks out of `hooks/hooks.json`, `hooks/pre/` and `hooks/post/`,
@@ -138,7 +138,7 @@ plugins/core/
 ├── hooks/
 │   ├── shared/                 # Protection scripts for both harnesses
 │   ├── claude/                 # hooks.json and notification.sh
-│   └── omp/                    # core-hooks.ts and chat-view.ts
+│   └── omp/                    # core-hooks.ts, chat-view.ts and worktree-status.ts
 └── README.md
 config/
 ├── shared/conventions.md       # Global conventions for both harnesses

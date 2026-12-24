@@ -21,8 +21,9 @@
   "theme.dark": "dark-cyberpunk-prompts",
   "extensionRenderers.assistantText": true,
   "statusLine.preset": "custom",
-  "statusLine.leftSegments": ["pi", "hostname", "model", "mode", "path", "git", "pr", "session", "subagents", "time"],
+  "statusLine.leftSegments": ["pi", "hostname", "model", "mode", "path", "git", "status", "pr", "session", "subagents", "time"],
   "statusLine.rightSegments": ["session_name", "token_rate", "usage", "cost", "context_pct", "time_spent"],
+  "statusLine.showHookStatus": false,
   "statusLine.segmentOptions": {
     "model": { "showThinkingLevel": true },
     "path": { "abbreviate": true, "maxLength": 60 },
