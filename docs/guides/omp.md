@@ -43,10 +43,10 @@ never touches. The conventions are in `RULES.md` because omp gives subagents tha
 file, but not `AGENTS.md`.
 
 In `config.yml`, only the entries that the repo names change, which includes your
-dark theme. Your default model, models for other agents, and all other settings
-stay. An entry that the repo later drops stays too, so remove it by hand. There is
-no overrides file: if you change an entry that the repo sets, the next sync puts
-the repo value back.
+dark theme and status bar items. Your default model, models for other agents, and
+all other settings stay. An entry that the repo later drops stays too, so remove it
+by hand. There is no overrides file: if you change an entry that the repo sets, the
+next sync puts the repo value back.
 
 Run `make diff-omp` first to see the changes, or `make backup-omp` to copy the
 files first.
@@ -67,12 +67,42 @@ The plugin and the synced settings make a long chat easier to scan:
 | Your last prompt | One line above the input, in the prompt colors | `chat-view.ts` in the plugin |
 | The reply that ends a turn | A `◆ Final answer` heading | `chat-view.ts`, when `extensionRenderers.assistantText` is on |
 
-The theme is a copy of the built-in `dark-cyberpunk` with other prompt colors. With
-another theme, the last two parts still work and use the colors of that theme. The
-heading is only drawn on screen. It is not saved in the session or sent to the
-model.
+The theme is a copy of the built-in `dark-cyberpunk` with other prompt colors and
+one other [status bar](#status-bar) icon. With another theme, the last two parts
+still work and use the colors of that theme. The heading is only drawn on screen.
+It is not saved in the session or sent to the model.
 
 `Alt+PageUp` and `Alt+PageDown` move between your prompts. They are part of omp.
+
+## Status Bar
+
+The `statusLine` entries in `config/omp/config.json` choose the items and their
+order. omp uses them only when `statusLine.preset` is `custom`:
+
+- **Left:** omp icon, hostname, model, mode, path, git, extension statuses, pull
+  request, session ID, subagents, clock
+- **Right:** session name, tokens per second, plan usage, cost, context used,
+  active time
+
+omp hides an item that has nothing to show. The badge for saved limit resets is
+off, so run `/usage reset` to list them. On a subscription, the cost is an
+estimate at API prices. The theme gives it a `$` in place of the omp
+subscription icon.
+
+### Worktree Name
+
+The path and git items show the folder the session is in. When the agent works in
+another worktree of the same repo, `worktree-status.ts` in the plugin adds the name
+of that worktree after them. It follows files the agent edits, and `cd`, `git -C`
+and `make -C` in its commands.
+
+The name goes away when the agent works in the session folder again, or when the
+worktree is removed. It does not follow subagents, `eval` code or paths in shell
+variables, and a resumed session shows it only after the next edit or command.
+
+The name is an extension status, so statuses of other extensions show in the same
+place. `statusLine.showHookStatus` is off because omp would show them a second time
+below the bar.
 
 ## Using the Skills
 
@@ -103,8 +133,8 @@ for one session:
 omp -e ./plugins/core
 ```
 
-Use `-e`, not `--plugin-dir`, which does not load the hook or the chat view.
-Run `make update-omp` first, for the reason in
+Use `-e`, not `--plugin-dir`, which does not load the hook, the chat view or the
+worktree name. Run `make update-omp` first, for the reason in
 [Differences From Claude Code](#differences-from-claude-code).
 
 ## Hooks

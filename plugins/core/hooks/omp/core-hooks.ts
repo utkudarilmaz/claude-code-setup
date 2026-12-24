@@ -3,7 +3,7 @@ import { join } from "node:path";
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 
 const SHARED = join(import.meta.dirname, "../shared");
-const FILE_TOOLS = new Set(["edit", "write", "ast_edit", "apply_patch"]);
+export const FILE_TOOLS = new Set(["edit", "write", "ast_edit", "apply_patch"]);
 // Some edit modes, the default one included, name their files only inside the edit text.
 const EDIT_HEADER = /^(?:@@:open|MV|\*\*\* (?:Add File|Update File|Delete File|Move to):)[ \t]+["']?(.+?)["']?[ \t\r]*$/gm;
 
@@ -19,7 +19,7 @@ function run(script: string, payload: unknown) {
 	return { block: true, reason: `BLOCK: ${script} could not run (${cause}). Reinstall the core plugin.` };
 }
 
-function editedPaths(input: Record<string, unknown>): Set<unknown> {
+export function editedPaths(input: Record<string, unknown>): Set<unknown> {
 	const text = typeof input.input === "string" ? input.input : "";
 	const headers = [...text.matchAll(EDIT_HEADER)].map(match => match[1]);
 	const renames = Array.isArray(input.edits) ? input.edits.map(edit => edit?.rename) : [];

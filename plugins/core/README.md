@@ -39,6 +39,8 @@ covers the settings that go with it.
 - **Chat view:** in omp, show your last prompt above the input and put a heading
   on the final answer. The heading needs a setting that `make update-omp` turns on.
   See [Chat View](../../docs/guides/omp.md#chat-view).
+- **Worktree name:** in omp, show the worktree the agent works in when it is not the
+  session folder. See [Worktree Name](../../docs/guides/omp.md#worktree-name).
 
 The hooks need Bash. The notification sound uses `afplay` on macOS and
 `paplay` or `aplay` on Linux, and stays silent when none is found.

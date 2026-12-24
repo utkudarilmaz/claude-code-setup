@@ -94,6 +94,11 @@
     "pythonMode": "#f0c040",
     "btwMode": "accent"
   },
+  "symbols": {
+    "overrides": {
+      "icon.subscription": "$"
+    }
+  },
   "export": {
     "pageBg": "#091833",
     "cardBg": "#0d0d15",
