@@ -36,6 +36,9 @@ covers the settings that go with it.
 - **Hooks:** block edits to lock files and secret files such as `.env`, block
   `git merge` and `gh pr merge` while the tree has uncommitted changes, and, in
   Claude Code, play a sound on notifications.
+- **Chat view:** in omp, show your last prompt above the input and put a heading
+  on the final answer. The heading needs a setting that `make update-omp` turns on.
+  See [Chat View](../../docs/guides/omp.md#chat-view).
 
 The hooks need Bash. The notification sound uses `afplay` on macOS and
 `paplay` or `aplay` on Linux, and stays silent when none is found.
