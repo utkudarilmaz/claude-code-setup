@@ -133,8 +133,8 @@ for one session:
 omp -e ./plugins/core
 ```
 
-Use `-e`, not `--plugin-dir`, which does not load the hook or the chat view.
-Run `make update-omp` first, for the reason in
+Use `-e`, not `--plugin-dir`, which does not load the hook, the chat view or the
+worktree name. Run `make update-omp` first, for the reason in
 [Differences From Claude Code](#differences-from-claude-code).
 
 ## Hooks

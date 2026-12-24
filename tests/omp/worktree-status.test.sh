@@ -68,6 +68,15 @@ const cases = [
   ["does not read grep -C as a directory", [one, bash("grep -C 3 foo a.ts")], "W one"],
   ["does not guess the value of a variable", [one, bash('cd "$DIR" && cd src')], "W one"],
   ["clears after cd to a main checkout folder", [one, bash("cd src && ls")], undefined],
+  ["follows cd in one subshell after another", [bash("(cd .worktrees/one && ls); (cd .worktrees/two && ls)")], "W two"],
+  ["leaves the folder of a subshell after it ends", [bash("(cd .worktrees/one && ls) && git -C src log")], undefined],
+  ["ignores cd in a commit message", [bash('git commit -m "run \\"x\\", then cd .worktrees/two first"')], undefined],
+  ["ignores cd in a search pattern", [bash("grep -rn 'then cd .worktrees/two && ls' src")], undefined],
+  ["ignores cd in a comment", [bash("ls src # don't cd .worktrees/two now")], undefined],
+  ["ignores cd in a heredoc", [bash("cat > n.md <<'EOF'\nIt's \"x: cd .worktrees/two && ls\nEOF")], undefined],
+  ["follows cd on the line that starts a heredoc", [bash("cat > n.md <<EOF && cd .worktrees/one\ntext\nEOF")], "W one"],
+  ["follows cd after a heredoc with an odd quote", [bash("cat > n.md <<EOF\nIt's\nEOF\ncd .worktrees/one && echo 'x'")], "W one"],
+  ["follows cd after escaped quotes", [bash("echo it\\'s && cd .worktrees/one && echo it\\'s")], "W one"],
 ];
 
 let failures = 0;

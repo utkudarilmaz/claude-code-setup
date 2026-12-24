@@ -7,14 +7,22 @@ import type { ExtensionAPI, ExtensionContext } from "@oh-my-pi/pi-coding-agent";
 import { editedPaths, FILE_TOOLS } from "./core-hooks.ts";
 
 const STATUS = "core-worktree";
-const DIRECTORY_CHANGE = /(?:\b(cd)|\b(?:git|make)\s+-C)\s+("[^"]+"|'[^']+'|[^\s;&|()]+)/g;
+const HEREDOC = /(?<!<)<<-?[ \t]*(["']?)(\w+)\1(.*)\n[^]*?^\t*\2$/gm;
+// Quoted text and comments match first, so that a `cd` in a commit message or a search is not followed.
+const SHELL_TOKEN =
+	/\\[^]|"(?:\\[^]|[^"\\])*"|'[^']*'|(?<!\S)#.*|([()])|(?:\b(cd)|\b(?:git|make)\s+-C)\s+("[^"]+"|'[^']+'|[^\s;&|()]+)/g;
 const URL = /^[a-z][a-z0-9+.-]*:\/\//i;
 const git = promisify(execFile);
 
 function commandDirectories(command: string, cwd: string): string[] {
 	const directories: string[] = [];
+	const outer: string[] = [];
 	let base = cwd;
-	for (const [, cd, quoted] of command.matchAll(DIRECTORY_CHANGE)) {
+	for (const [, paren, cd, quoted] of command.replace(HEREDOC, "$3").matchAll(SHELL_TOKEN)) {
+		// A `cd` in a subshell ends with it.
+		if (paren === "(") outer.push(base);
+		else if (paren === ")") base = outer.pop() ?? base;
+		if (!quoted) continue;
 		const target = quoted.replace(/^(["'])(.*)\1$/, "$2").replace(/^~(?=\/|$)/, homedir());
 		// Only the shell knows the value of a variable or `cd -`, and later paths may depend on it.
 		if (/^-|[$`]/.test(target)) break;
